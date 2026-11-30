@@ -294,7 +294,7 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
 
     <main class="flex-1 min-h-0 p-2.5 grid grid-cols-1 xl:grid-cols-12 gap-2.5 overflow-y-auto xl:overflow-hidden">
       <!-- Left Column: 左一 项目概况手风琴, 左二 项目进度, 左三 工程质量（无农田规划区、无预警信息） -->
-      <div class="xl:col-span-3 flex flex-col xl:grid xl:grid-rows-[minmax(0,1.08fr)_minmax(0,0.9fr)_minmax(0,1.22fr)] gap-2.5 min-h-0 xl:h-full">
+      <div class="xl:col-span-3 flex flex-col xl:grid xl:grid-rows-[minmax(0,0.92fr)_minmax(0,0.90fr)_minmax(0,1.38fr)] gap-2.5 min-h-0 xl:h-full">
         <ProjectOverviewPanel
           :projects="regionProjects"
           :active-project-id="activeOverviewProjectId"

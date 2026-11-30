@@ -13,6 +13,7 @@ import {
   calcMapOverlayPoints,
   calcOrganicFertilizerStats,
   calcPersonnelStats,
+  calcProjectProgressHierarchy,
   calcProjectSectionProgress,
   calcQualityStats,
   calcRectificationItems,
@@ -73,16 +74,41 @@ test('getProjectScheduleAlert shows NO reminder when no schedule plan is set and
   const sectionProgress = calcProjectSectionProgress(nongan);
   assert.equal(sectionProgress.length, 2);
   assert.ok(sectionProgress[0].progressPercent > 0);
+
+  const nonganTree = calcProjectProgressHierarchy(nongan);
+  assert.equal(nonganTree.hasZones, true);
+  assert.equal(nonganTree.zones.length, 3);
+  assert.ok(nonganTree.zones[0].sections.length > 0);
+
+  const shulan = SEED_PROJECTS.find((p) => p.id === 'jl-2025-05');
+  const shulanTree = calcProjectProgressHierarchy(shulan);
+  assert.equal(shulanTree.hasZones, false);
+  assert.equal(shulanTree.zones.length, 0);
+  assert.ok(shulanTree.sections.length > 0);
+
+  const undefinedZonesTree = calcProjectProgressHierarchy({ ...shulan, projectZones: undefined });
+  assert.equal(undefinedZonesTree.hasZones, false);
+  assert.equal(undefinedZonesTree.sections.length, shulan.sections.length);
 });
 
-test('calcEngineeringQualityStats aggregates self checks, parallel checks, side-by-side, and patrols', () => {
+test('calcEngineeringQualityStats aggregates self checks, doc clerk files, parallel checks, side-by-side, and patrols', () => {
   const year2025 = filterProjects(SEED_PROJECTS, 2025, null);
   const eq = calcEngineeringQualityStats(year2025);
   assert.ok(eq.processSelfCheck.uploaded >= eq.processSelfCheck.supervisorApproved);
   assert.ok(eq.concealedSelfCheck.uploaded >= eq.concealedSelfCheck.supervisorApproved);
   assert.ok(eq.concreteSelfCheck.uploaded >= eq.concreteSelfCheck.supervisorApproved);
-  assert.equal(eq.selfUploadTotal, eq.processSelfCheck.uploaded + eq.concealedSelfCheck.uploaded);
+  assert.equal(
+    eq.selfUploadTotal,
+    eq.processSelfCheck.uploaded + eq.concealedSelfCheck.uploaded + eq.concreteSelfCheck.uploaded
+  );
+  assert.equal(
+    eq.docFileUpload.total,
+    eq.docFileUpload.process + eq.docFileUpload.concealed + eq.docFileUpload.concrete
+  );
+  assert.ok(eq.docFileUpload.total > eq.selfUploadTotal);
+  assert.equal(eq.parallelCheck.processReported, eq.parallelCheck.processTotal);
   assert.ok(eq.parallelCheck.processPassed <= eq.parallelCheck.processTotal);
+  assert.ok(eq.parallelCheck.concealedPassed <= eq.parallelCheck.concealedTotal);
   assert.ok(eq.supervisorSideBySide.count > 0);
   assert.ok(eq.qualityPatrol.totalPatrols > 0);
   assert.ok(eq.qualityPatrol.pendingRectifyCount > 0);

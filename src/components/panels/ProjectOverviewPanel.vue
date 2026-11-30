@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { ChevronDown, ExternalLink } from 'lucide-vue-next';
 import PanelShell from '../PanelShell.vue';
 
@@ -30,12 +30,15 @@ function toggleAccordion(key) {
   openSection.value = openSection.value === key ? null : key;
 }
 
-const ACCORDION_ITEMS = [
-  { key: 'basic', title: '项目基本信息' },
-  { key: 'scale', title: '建设规模与资金构成' },
-  { key: 'units', title: '参建主体单位' },
-  { key: 'towns', title: '覆盖乡镇与项目区' },
-];
+const accordionItems = computed(() => {
+  const hasZones = (activeProject.value?.projectZones?.length ?? 0) > 0;
+  return [
+    { key: 'basic', title: '项目基本信息' },
+    { key: 'scale', title: '建设规模与资金构成' },
+    { key: 'units', title: '参建主体单位' },
+    { key: 'towns', title: hasZones ? '覆盖乡镇与项目区' : '覆盖乡镇' },
+  ];
+});
 </script>
 
 <template>
@@ -93,7 +96,7 @@ const ACCORDION_ITEMS = [
       class="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto panel-scroll pr-1"
     >
       <div
-        v-for="item in ACCORDION_ITEMS"
+        v-for="item in accordionItems"
         :key="item.key"
         class="rounded border border-slate-800/90 bg-[#091222] shrink-0 overflow-hidden"
       >
@@ -205,6 +208,18 @@ const ACCORDION_ITEMS = [
                 class="px-1.5 py-0.5 rounded bg-[#08101E] border border-slate-800 text-[10px] text-slate-300 font-mono-num"
               >
                 {{ tw.name }} · {{ tw.areaMu }}万亩 ({{ tw.progressPercent }}%)
+              </span>
+            </div>
+            <div
+              v-if="(activeProject.projectZones?.length ?? 0) > 0"
+              class="mt-1.5 pt-1 border-t border-slate-800/60 flex flex-wrap gap-1"
+            >
+              <span
+                v-for="z in activeProject.projectZones"
+                :key="z.id"
+                class="px-1.5 py-0.5 rounded bg-[#091A30] border border-sky-800/50 text-[10px] text-sky-300 font-mono-num"
+              >
+                {{ z.name }} ({{ z.progressPercent }}%)
               </span>
             </div>
           </template>

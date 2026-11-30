@@ -46,9 +46,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 46,
     safetySignDetails: { warning: 18, notice: 8, road: 12, protection: 8 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 42, supervisorApproved: 39 },
-      concealedSelfCheck: { uploaded: 28, supervisorApproved: 26 },
-      concreteSelfCheck: { uploaded: 19, supervisorApproved: 18 },
+      processSelfCheck: { uploaded: 42, supervisorApproved: 39, fileCount: 132 },
+      concealedSelfCheck: { uploaded: 28, supervisorApproved: 26, fileCount: 88 },
+      concreteSelfCheck: { uploaded: 19, supervisorApproved: 18, fileCount: 40 },
       parallelCheck: { processPassed: 14, processTotal: 15, concealedPassed: 11, concealedTotal: 12 },
       supervisorSideBySide: { count: 24, hours: 96, keyProcesses: 18 },
       qualityPatrol: {
@@ -196,9 +196,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 38,
     safetySignDetails: { warning: 14, notice: 6, road: 10, protection: 8 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 31, supervisorApproved: 28 },
-      concealedSelfCheck: { uploaded: 22, supervisorApproved: 19 },
-      concreteSelfCheck: { uploaded: 14, supervisorApproved: 13 },
+      processSelfCheck: { uploaded: 31, supervisorApproved: 28, fileCount: 99 },
+      concealedSelfCheck: { uploaded: 22, supervisorApproved: 19, fileCount: 70 },
+      concreteSelfCheck: { uploaded: 14, supervisorApproved: 13, fileCount: 30 },
       parallelCheck: { processPassed: 10, processTotal: 12, concealedPassed: 8, concealedTotal: 9 },
       supervisorSideBySide: { count: 19, hours: 76, keyProcesses: 14 },
       qualityPatrol: {
@@ -335,9 +335,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 34,
     safetySignDetails: { warning: 12, notice: 6, road: 10, protection: 6 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 38, supervisorApproved: 37 },
-      concealedSelfCheck: { uploaded: 24, supervisorApproved: 24 },
-      concreteSelfCheck: { uploaded: 22, supervisorApproved: 21 },
+      processSelfCheck: { uploaded: 38, supervisorApproved: 37, fileCount: 120 },
+      concealedSelfCheck: { uploaded: 24, supervisorApproved: 24, fileCount: 76 },
+      concreteSelfCheck: { uploaded: 22, supervisorApproved: 21, fileCount: 46 },
       parallelCheck: { processPassed: 12, processTotal: 12, concealedPassed: 10, concealedTotal: 10 },
       supervisorSideBySide: { count: 21, hours: 84, keyProcesses: 16 },
       qualityPatrol: {
@@ -469,9 +469,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 41,
     safetySignDetails: { warning: 15, notice: 8, road: 10, protection: 8 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 46, supervisorApproved: 46 },
-      concealedSelfCheck: { uploaded: 34, supervisorApproved: 34 },
-      concreteSelfCheck: { uploaded: 20, supervisorApproved: 20 },
+      processSelfCheck: { uploaded: 46, supervisorApproved: 46, fileCount: 144 },
+      concealedSelfCheck: { uploaded: 34, supervisorApproved: 34, fileCount: 106 },
+      concreteSelfCheck: { uploaded: 20, supervisorApproved: 20, fileCount: 42 },
       parallelCheck: { processPassed: 16, processTotal: 16, concealedPassed: 14, concealedTotal: 14 },
       supervisorSideBySide: { count: 26, hours: 104, keyProcesses: 20 },
       qualityPatrol: {
@@ -584,9 +584,7 @@ export const SEED_PROJECTS = [
       startDate: '2025-04-02',
       summary: '聚焦舒兰稻米主产区，建设高标准水田格田化整治、生态排水沟及智能分水闸工程。',
     },
-    projectZones: [
-      { id: 'z-2505-1', name: '平安镇水田格田片', township: '平安镇', areaMu: 4.9, progressPercent: 100, plannedPercent: 100 },
-    ],
+    projectZones: [],
     townships: [
       { id: 'tw-2505-1', name: '平安镇', coords: [126.86, 44.36], areaMu: 4.9, progressPercent: 100 },
     ],
@@ -599,9 +597,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 29,
     safetySignDetails: { warning: 10, notice: 5, road: 8, protection: 6 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 30, supervisorApproved: 30 },
-      concealedSelfCheck: { uploaded: 18, supervisorApproved: 18 },
-      concreteSelfCheck: { uploaded: 15, supervisorApproved: 15 },
+      processSelfCheck: { uploaded: 30, supervisorApproved: 30, fileCount: 96 },
+      concealedSelfCheck: { uploaded: 18, supervisorApproved: 18, fileCount: 58 },
+      concreteSelfCheck: { uploaded: 15, supervisorApproved: 15, fileCount: 32 },
       parallelCheck: { processPassed: 10, processTotal: 10, concealedPassed: 8, concealedTotal: 8 },
       supervisorSideBySide: { count: 16, hours: 64, keyProcesses: 12 },
       qualityPatrol: {
@@ -698,9 +696,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 25,
     safetySignDetails: { warning: 9, notice: 4, road: 8, protection: 4 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 21, supervisorApproved: 19 },
-      concealedSelfCheck: { uploaded: 15, supervisorApproved: 14 },
-      concreteSelfCheck: { uploaded: 9, supervisorApproved: 8 },
+      processSelfCheck: { uploaded: 21, supervisorApproved: 19, fileCount: 69 },
+      concealedSelfCheck: { uploaded: 15, supervisorApproved: 14, fileCount: 49 },
+      concreteSelfCheck: { uploaded: 9, supervisorApproved: 8, fileCount: 20 },
       parallelCheck: { processPassed: 7, processTotal: 8, concealedPassed: 6, concealedTotal: 6 },
       supervisorSideBySide: { count: 13, hours: 52, keyProcesses: 10 },
       qualityPatrol: {
@@ -833,9 +831,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 52,
     safetySignDetails: { warning: 20, notice: 10, road: 14, protection: 8 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 26, supervisorApproved: 23 },
-      concealedSelfCheck: { uploaded: 17, supervisorApproved: 15 },
-      concreteSelfCheck: { uploaded: 11, supervisorApproved: 10 },
+      processSelfCheck: { uploaded: 26, supervisorApproved: 23, fileCount: 84 },
+      concealedSelfCheck: { uploaded: 17, supervisorApproved: 15, fileCount: 55 },
+      concreteSelfCheck: { uploaded: 11, supervisorApproved: 10, fileCount: 24 },
       parallelCheck: { processPassed: 8, processTotal: 9, concealedPassed: 6, concealedTotal: 7 },
       supervisorSideBySide: { count: 15, hours: 60, keyProcesses: 11 },
       qualityPatrol: {
@@ -979,9 +977,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 31,
     safetySignDetails: { warning: 12, notice: 5, road: 9, protection: 5 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 18, supervisorApproved: 17 },
-      concealedSelfCheck: { uploaded: 12, supervisorApproved: 11 },
-      concreteSelfCheck: { uploaded: 8, supervisorApproved: 8 },
+      processSelfCheck: { uploaded: 18, supervisorApproved: 17, fileCount: 60 },
+      concealedSelfCheck: { uploaded: 12, supervisorApproved: 11, fileCount: 40 },
+      concreteSelfCheck: { uploaded: 8, supervisorApproved: 8, fileCount: 18 },
       parallelCheck: { processPassed: 6, processTotal: 6, concealedPassed: 5, concealedTotal: 5 },
       supervisorSideBySide: { count: 11, hours: 44, keyProcesses: 8 },
       qualityPatrol: { totalPatrols: 7, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -1087,9 +1085,7 @@ export const SEED_PROJECTS = [
       startDate: '2026-05-18',
       summary: '围绕那丹伯镇、大兴镇推进山坡集雨蓄水池与PE输水支管灌溉建设。',
     },
-    projectZones: [
-      { id: 'z-2603-1', name: '那丹伯镇集雨工程区', township: '那丹伯镇', areaMu: 3.4, progressPercent: 31, plannedPercent: 40 },
-    ],
+    projectZones: [],
     townships: [
       { id: 'tw-2603-1', name: '那丹伯镇', coords: [125.44, 42.73], areaMu: 3.4, progressPercent: 31 },
     ],
@@ -1102,9 +1098,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 24,
     safetySignDetails: { warning: 10, notice: 4, road: 6, protection: 4 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 14, supervisorApproved: 12 },
-      concealedSelfCheck: { uploaded: 9, supervisorApproved: 8 },
-      concreteSelfCheck: { uploaded: 6, supervisorApproved: 5 },
+      processSelfCheck: { uploaded: 14, supervisorApproved: 12, fileCount: 48 },
+      concealedSelfCheck: { uploaded: 9, supervisorApproved: 8, fileCount: 31 },
+      concreteSelfCheck: { uploaded: 6, supervisorApproved: 5, fileCount: 14 },
       parallelCheck: { processPassed: 4, processTotal: 5, concealedPassed: 3, concealedTotal: 4 },
       supervisorSideBySide: { count: 9, hours: 36, keyProcesses: 7 },
       qualityPatrol: {
@@ -1196,9 +1192,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 22,
     safetySignDetails: { warning: 8, notice: 4, road: 6, protection: 4 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 16, supervisorApproved: 15 },
-      concealedSelfCheck: { uploaded: 10, supervisorApproved: 10 },
-      concreteSelfCheck: { uploaded: 7, supervisorApproved: 7 },
+      processSelfCheck: { uploaded: 16, supervisorApproved: 15, fileCount: 54 },
+      concealedSelfCheck: { uploaded: 10, supervisorApproved: 10, fileCount: 34 },
+      concreteSelfCheck: { uploaded: 7, supervisorApproved: 7, fileCount: 16 },
       parallelCheck: { processPassed: 5, processTotal: 5, concealedPassed: 4, concealedTotal: 4 },
       supervisorSideBySide: { count: 10, hours: 40, keyProcesses: 8 },
       qualityPatrol: { totalPatrols: 6, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -1319,9 +1315,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 44,
     safetySignDetails: { warning: 16, notice: 8, road: 12, protection: 8 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 52, supervisorApproved: 52 },
-      concealedSelfCheck: { uploaded: 36, supervisorApproved: 36 },
-      concreteSelfCheck: { uploaded: 24, supervisorApproved: 24 },
+      processSelfCheck: { uploaded: 52, supervisorApproved: 52, fileCount: 162 },
+      concealedSelfCheck: { uploaded: 36, supervisorApproved: 36, fileCount: 112 },
+      concreteSelfCheck: { uploaded: 24, supervisorApproved: 24, fileCount: 50 },
       parallelCheck: { processPassed: 18, processTotal: 18, concealedPassed: 14, concealedTotal: 14 },
       supervisorSideBySide: { count: 28, hours: 112, keyProcesses: 22 },
       qualityPatrol: { totalPatrols: 20, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -1446,9 +1442,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 35,
     safetySignDetails: { warning: 14, notice: 6, road: 9, protection: 6 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 40, supervisorApproved: 40 },
-      concealedSelfCheck: { uploaded: 28, supervisorApproved: 28 },
-      concreteSelfCheck: { uploaded: 16, supervisorApproved: 16 },
+      processSelfCheck: { uploaded: 40, supervisorApproved: 40, fileCount: 126 },
+      concealedSelfCheck: { uploaded: 28, supervisorApproved: 28, fileCount: 88 },
+      concreteSelfCheck: { uploaded: 16, supervisorApproved: 16, fileCount: 34 },
       parallelCheck: { processPassed: 14, processTotal: 14, concealedPassed: 10, concealedTotal: 10 },
       supervisorSideBySide: { count: 20, hours: 80, keyProcesses: 15 },
       qualityPatrol: { totalPatrols: 15, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -1553,9 +1549,7 @@ export const SEED_PROJECTS = [
       startDate: '2024-03-28',
       summary: '在明城镇实施坡改梯田块修筑与山坡排水跌水工程，现已整体移交乡镇管护。',
     },
-    projectZones: [
-      { id: 'z-2403-1', name: '明城镇梯田片区', township: '明城镇', areaMu: 4.3, progressPercent: 100, plannedPercent: 100 },
-    ],
+    projectZones: [],
     townships: [
       { id: 'tw-2403-1', name: '明城镇', coords: [125.88, 43.05], areaMu: 4.3, progressPercent: 100 },
     ],
@@ -1568,9 +1562,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 28,
     safetySignDetails: { warning: 10, notice: 5, road: 8, protection: 5 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 32, supervisorApproved: 32 },
-      concealedSelfCheck: { uploaded: 20, supervisorApproved: 20 },
-      concreteSelfCheck: { uploaded: 14, supervisorApproved: 14 },
+      processSelfCheck: { uploaded: 32, supervisorApproved: 32, fileCount: 102 },
+      concealedSelfCheck: { uploaded: 20, supervisorApproved: 20, fileCount: 64 },
+      concreteSelfCheck: { uploaded: 14, supervisorApproved: 14, fileCount: 30 },
       parallelCheck: { processPassed: 11, processTotal: 11, concealedPassed: 8, concealedTotal: 8 },
       supervisorSideBySide: { count: 16, hours: 64, keyProcesses: 12 },
       qualityPatrol: { totalPatrols: 12, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -1659,9 +1653,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 36,
     safetySignDetails: { warning: 14, notice: 6, road: 10, protection: 6 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 44, supervisorApproved: 42 },
-      concealedSelfCheck: { uploaded: 30, supervisorApproved: 29 },
-      concreteSelfCheck: { uploaded: 18, supervisorApproved: 17 },
+      processSelfCheck: { uploaded: 44, supervisorApproved: 42, fileCount: 138 },
+      concealedSelfCheck: { uploaded: 30, supervisorApproved: 29, fileCount: 94 },
+      concreteSelfCheck: { uploaded: 18, supervisorApproved: 17, fileCount: 38 },
       parallelCheck: { processPassed: 14, processTotal: 15, concealedPassed: 11, concealedTotal: 12 },
       supervisorSideBySide: { count: 22, hours: 88, keyProcesses: 17 },
       qualityPatrol: {
@@ -1790,9 +1784,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 40,
     safetySignDetails: { warning: 15, notice: 7, road: 11, protection: 7 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 48, supervisorApproved: 48 },
-      concealedSelfCheck: { uploaded: 32, supervisorApproved: 32 },
-      concreteSelfCheck: { uploaded: 21, supervisorApproved: 21 },
+      processSelfCheck: { uploaded: 48, supervisorApproved: 48, fileCount: 150 },
+      concealedSelfCheck: { uploaded: 32, supervisorApproved: 32, fileCount: 100 },
+      concreteSelfCheck: { uploaded: 21, supervisorApproved: 21, fileCount: 44 },
       parallelCheck: { processPassed: 16, processTotal: 16, concealedPassed: 12, concealedTotal: 12 },
       supervisorSideBySide: { count: 25, hours: 100, keyProcesses: 19 },
       qualityPatrol: { totalPatrols: 18, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -1917,9 +1911,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 26,
     safetySignDetails: { warning: 10, notice: 4, road: 7, protection: 5 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 28, supervisorApproved: 28 },
-      concealedSelfCheck: { uploaded: 18, supervisorApproved: 18 },
-      concreteSelfCheck: { uploaded: 12, supervisorApproved: 12 },
+      processSelfCheck: { uploaded: 28, supervisorApproved: 28, fileCount: 90 },
+      concealedSelfCheck: { uploaded: 18, supervisorApproved: 18, fileCount: 58 },
+      concreteSelfCheck: { uploaded: 12, supervisorApproved: 12, fileCount: 26 },
       parallelCheck: { processPassed: 9, processTotal: 9, concealedPassed: 7, concealedTotal: 7 },
       supervisorSideBySide: { count: 14, hours: 56, keyProcesses: 11 },
       qualityPatrol: { totalPatrols: 10, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },
@@ -2008,9 +2002,9 @@ export const SEED_PROJECTS = [
     safetySignCount: 21,
     safetySignDetails: { warning: 8, notice: 4, road: 5, protection: 4 },
     engineeringQuality: {
-      processSelfCheck: { uploaded: 24, supervisorApproved: 24 },
-      concealedSelfCheck: { uploaded: 14, supervisorApproved: 14 },
-      concreteSelfCheck: { uploaded: 10, supervisorApproved: 10 },
+      processSelfCheck: { uploaded: 24, supervisorApproved: 24, fileCount: 78 },
+      concealedSelfCheck: { uploaded: 14, supervisorApproved: 14, fileCount: 46 },
+      concreteSelfCheck: { uploaded: 10, supervisorApproved: 10, fileCount: 22 },
       parallelCheck: { processPassed: 8, processTotal: 8, concealedPassed: 6, concealedTotal: 6 },
       supervisorSideBySide: { count: 12, hours: 48, keyProcesses: 9 },
       qualityPatrol: { totalPatrols: 9, issueCount: 0, pendingRectifyCount: 0, rectifiedCount: 0, records: [] },

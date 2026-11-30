@@ -1,9 +1,9 @@
 <script setup>
-import { computed, ref } from 'vue';
-import { AlertTriangle, CheckCircle2 } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight } from 'lucide-vue-next';
 import PanelShell from '../PanelShell.vue';
 import {
-  calcProjectSectionProgress,
+  calcProjectProgressHierarchy,
   getProjectScheduleAlert,
 } from '../../utils/dashboardCalculations.js';
 
@@ -13,11 +13,29 @@ const props = defineProps({
 
 const emit = defineEmits(['select-project']);
 
-const viewTab = ref('zones');
+const expandedZoneIds = ref(new Set());
 
 const scheduleAlert = computed(() => getProjectScheduleAlert(props.project));
-const sectionRows = computed(() => calcProjectSectionProgress(props.project));
-const zoneRows = computed(() => props.project?.projectZones ?? []);
+const hierarchy = computed(() => calcProjectProgressHierarchy(props.project));
+
+watch(
+  () => props.project?.id,
+  () => {
+    const firstZone = hierarchy.value.zones[0];
+    expandedZoneIds.value = firstZone ? new Set([firstZone.id]) : new Set();
+  },
+  { immediate: true }
+);
+
+function toggleZone(zoneId) {
+  const next = new Set(expandedZoneIds.value);
+  if (next.has(zoneId)) {
+    next.delete(zoneId);
+  } else {
+    next.add(zoneId);
+  }
+  expandedZoneIds.value = next;
+}
 </script>
 
 <template>
@@ -27,40 +45,17 @@ const zoneRows = computed(() => props.project?.projectZones ?? []);
     test-id="panel-progress"
   >
     <template #right>
-      <div
-        role="tablist"
-        aria-label="项目进度维度切换"
-        class="flex items-center gap-0.5 p-0.5 bg-[#08101E] border border-slate-800 rounded"
+      <span
+        v-if="project"
+        data-testid="progress-hierarchy-mode"
+        class="text-[11px] font-medium text-slate-400 whitespace-nowrap shrink-0"
       >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="viewTab === 'zones'"
-          :class="[
-            'px-2 py-0.5 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-            viewTab === 'zones'
-              ? 'bg-sky-600 text-white'
-              : 'text-slate-400 hover:text-slate-200',
-          ]"
-          @click="viewTab = 'zones'"
-        >
-          项目区
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="viewTab === 'sections'"
-          :class="[
-            'px-2 py-0.5 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-            viewTab === 'sections'
-              ? 'bg-sky-600 text-white'
-              : 'text-slate-400 hover:text-slate-200',
-          ]"
-          @click="viewTab = 'sections'"
-        >
-          标段
-        </button>
-      </div>
+        {{
+          hierarchy.hasZones
+            ? `项目区 (${hierarchy.zones.length})`
+            : `标段 (${hierarchy.sections.length})`
+        }}
+      </span>
     </template>
 
     <div
@@ -75,7 +70,7 @@ const zoneRows = computed(() => props.project?.projectZones ?? []);
       <div
         v-if="scheduleAlert.hasPlan && scheduleAlert.isBehind"
         data-testid="schedule-lag-alert"
-        class="flex items-start gap-1.5 px-2 py-1.5 rounded bg-amber-950/60 border border-amber-600/50 text-[11px] text-amber-200 shrink-0"
+        class="flex items-start gap-1.5 px-2 py-1 rounded bg-amber-950/60 border border-amber-600/50 text-[11px] text-amber-200 shrink-0"
       >
         <AlertTriangle class="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
         <span class="leading-snug">{{ scheduleAlert.message }}</span>
@@ -95,54 +90,102 @@ const zoneRows = computed(() => props.project?.projectZones ?? []);
       </div>
       <!-- 未设置进度计划：严格不展示滞后提醒 -->
 
-      <!-- 项目区进度条 -->
+      <!-- 情况1：存在项目区 -> 先项目区，展开后显示所属标段 -->
       <div
-        v-if="viewTab === 'zones'"
+        v-if="hierarchy.hasZones"
+        data-testid="progress-zones-tree"
         class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto panel-scroll pr-1"
       >
         <div
-          v-if="zoneRows.length === 0"
-          class="text-xs text-slate-400 py-3 text-center"
-        >
-          该项目暂未划分项目区
-        </div>
-        <button
-          v-for="zone in zoneRows"
+          v-for="zone in hierarchy.zones"
           :key="zone.id"
-          type="button"
-          class="w-full text-left px-2 py-1.5 rounded bg-[#091222] hover:bg-[#10203B] border border-slate-800/80 transition-colors cursor-pointer shrink-0"
-          @click="emit('select-project', project)"
+          class="rounded bg-[#091222] border border-slate-800/85 overflow-hidden shrink-0"
         >
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span class="font-medium text-slate-100 truncate">
-              {{ zone.name }}
-            </span>
-            <span class="font-bold font-mono-num text-sky-400 shrink-0">
-              {{ zone.progressPercent }}%
-            </span>
+          <button
+            type="button"
+            :data-testid="`zone-toggle-${zone.id}`"
+            :aria-expanded="expandedZoneIds.has(zone.id)"
+            class="w-full text-left px-2 py-1.5 hover:bg-[#10203B] transition-colors cursor-pointer"
+            @click="toggleZone(zone.id)"
+          >
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1 font-medium text-slate-100 min-w-0">
+                <ChevronDown
+                  v-if="expandedZoneIds.has(zone.id)"
+                  class="w-3 h-3 text-sky-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <ChevronRight
+                  v-else
+                  class="w-3 h-3 text-slate-400 shrink-0"
+                  aria-hidden="true"
+                />
+                <span class="truncate">{{ zone.name }}</span>
+              </span>
+              <span class="font-bold font-mono-num text-sky-400 shrink-0">
+                {{ zone.progressPercent }}%
+              </span>
+            </div>
+            <div class="mt-1 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full"
+                :style="{ width: `${zone.progressPercent}%` }"
+              />
+            </div>
+            <div class="mt-0.5 flex items-center justify-between text-[10px] text-slate-400 font-mono-num">
+              <span>{{ zone.township }} · {{ zone.areaMu }}万亩 · 含 {{ zone.sections.length }} 标段</span>
+              <span v-if="zone.plannedPercent != null">
+                计划 {{ zone.plannedPercent }}%
+              </span>
+            </div>
+          </button>
+
+          <!-- 下属标段进度 -->
+          <div
+            v-if="expandedZoneIds.has(zone.id)"
+            :data-testid="`zone-sections-${zone.id}`"
+            class="px-2 pb-1.5 pt-1 border-t border-slate-800/70 bg-[#070E1C] flex flex-col gap-1"
+          >
+            <button
+              v-for="sec in zone.sections"
+              :key="`${zone.id}-${sec.id}`"
+              type="button"
+              class="w-full text-left pl-2 pr-1.5 py-1 rounded bg-[#0C172B] hover:bg-[#132440] border border-slate-800/80 transition-colors cursor-pointer"
+              @click="emit('select-project', project)"
+            >
+              <div class="flex items-center justify-between gap-2 text-[10px]">
+                <span class="text-slate-200 truncate">
+                  <span class="text-emerald-400 mr-1" aria-hidden="true">└</span>{{ sec.name }}
+                </span>
+                <span class="font-bold font-mono-num text-emerald-400 shrink-0">
+                  {{ sec.progressPercent }}%
+                </span>
+              </div>
+              <div class="mt-0.5 h-1 w-full bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  class="h-full bg-emerald-400 rounded-full"
+                  :style="{ width: `${sec.progressPercent}%` }"
+                />
+              </div>
+            </button>
           </div>
-          <div class="mt-1 relative h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-            <div
-              class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 rounded-full"
-              :style="{ width: `${zone.progressPercent}%` }"
-            />
-          </div>
-          <div class="mt-0.5 flex items-center justify-between text-[10px] text-slate-400 font-mono-num">
-            <span>{{ zone.township }} · {{ zone.areaMu }}万亩</span>
-            <span v-if="zone.plannedPercent != null">
-              计划 {{ zone.plannedPercent }}%
-            </span>
-          </div>
-        </button>
+        </div>
       </div>
 
-      <!-- 标段进度条 -->
+      <!-- 情况2：无项目区 -> 直接只显示标段进度 -->
       <div
         v-else
+        data-testid="progress-sections-only"
         class="flex-1 min-h-0 flex flex-col gap-1.5 overflow-y-auto panel-scroll pr-1"
       >
+        <div
+          v-if="hierarchy.sections.length === 0"
+          class="text-xs text-slate-400 py-3 text-center"
+        >
+          暂无标段进度数据
+        </div>
         <button
-          v-for="sec in sectionRows"
+          v-for="sec in hierarchy.sections"
           :key="sec.id"
           type="button"
           class="w-full text-left px-2 py-1.5 rounded bg-[#091222] hover:bg-[#10203B] border border-slate-800/80 transition-colors cursor-pointer shrink-0"

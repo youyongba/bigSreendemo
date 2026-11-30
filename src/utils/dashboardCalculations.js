@@ -89,16 +89,65 @@ export function calcProjectSectionProgress(project) {
         items.length;
       progressPercent = Math.round(avgRatio * 100);
     }
+    const townships = Array.from(
+      new Set(items.map((item) => item.township).filter(Boolean))
+    );
     return {
       id: sec.id,
+      zoneId: sec.zoneId ?? null,
       name: sec.name,
       contractor: sec.contractor,
       status: sec.status,
       isOrganicFertilizer: Boolean(sec.isOrganicFertilizer),
       progressPercent,
       itemCount: items.length,
+      townships,
     };
   });
+}
+
+export function calcProjectProgressHierarchy(project) {
+  if (!project) {
+    return { hasZones: false, zones: [], sections: [] };
+  }
+  const sections = calcProjectSectionProgress(project);
+  const rawZones = (project.projectZones ?? []).filter((z) => z && z.name);
+  if (rawZones.length === 0) {
+    return {
+      hasZones: false,
+      zones: [],
+      sections,
+    };
+  }
+
+  const zones = rawZones
+    .map((zone) => {
+      const matched = sections.filter(
+        (sec) =>
+          sec.zoneId === zone.id ||
+          (!sec.zoneId && sec.townships.includes(zone.township))
+      );
+      if (matched.length === 0) return null;
+      return {
+        ...zone,
+        sections: matched,
+      };
+    })
+    .filter(Boolean);
+
+  if (zones.length === 0) {
+    return {
+      hasZones: false,
+      zones: [],
+      sections,
+    };
+  }
+
+  return {
+    hasZones: true,
+    zones,
+    sections,
+  };
 }
 
 function summarizeChecks(records) {
@@ -138,9 +187,9 @@ export function calcQualityStats(projects) {
 }
 
 export function calcEngineeringQualityStats(projects) {
-  const processSelf = { uploaded: 0, supervisorApproved: 0 };
-  const concealedSelf = { uploaded: 0, supervisorApproved: 0 };
-  const concreteSelf = { uploaded: 0, supervisorApproved: 0 };
+  const processSelf = { uploaded: 0, supervisorApproved: 0, fileCount: 0 };
+  const concealedSelf = { uploaded: 0, supervisorApproved: 0, fileCount: 0 };
+  const concreteSelf = { uploaded: 0, supervisorApproved: 0, fileCount: 0 };
   const parallelCheck = {
     processPassed: 0,
     processTotal: 0,
@@ -162,12 +211,15 @@ export function calcEngineeringQualityStats(projects) {
 
     processSelf.uploaded += eq.processSelfCheck?.uploaded ?? 0;
     processSelf.supervisorApproved += eq.processSelfCheck?.supervisorApproved ?? 0;
+    processSelf.fileCount += eq.processSelfCheck?.fileCount ?? eq.processSelfCheck?.uploaded ?? 0;
 
     concealedSelf.uploaded += eq.concealedSelfCheck?.uploaded ?? 0;
     concealedSelf.supervisorApproved += eq.concealedSelfCheck?.supervisorApproved ?? 0;
+    concealedSelf.fileCount += eq.concealedSelfCheck?.fileCount ?? eq.concealedSelfCheck?.uploaded ?? 0;
 
     concreteSelf.uploaded += eq.concreteSelfCheck?.uploaded ?? 0;
     concreteSelf.supervisorApproved += eq.concreteSelfCheck?.supervisorApproved ?? 0;
+    concreteSelf.fileCount += eq.concreteSelfCheck?.fileCount ?? eq.concreteSelfCheck?.uploaded ?? 0;
 
     parallelCheck.processPassed += eq.parallelCheck?.processPassed ?? 0;
     parallelCheck.processTotal += eq.parallelCheck?.processTotal ?? 0;
@@ -194,7 +246,14 @@ export function calcEngineeringQualityStats(projects) {
     }
   }
 
-  const selfUploadTotal = processSelf.uploaded + concealedSelf.uploaded;
+  const selfUploadTotal =
+    processSelf.uploaded + concealedSelf.uploaded + concreteSelf.uploaded;
+  const docFileUpload = {
+    process: processSelf.fileCount,
+    concealed: concealedSelf.fileCount,
+    concrete: concreteSelf.fileCount,
+    total: processSelf.fileCount + concealedSelf.fileCount + concreteSelf.fileCount,
+  };
   const checkDetailStats = calcQualityStats(projects);
 
   return {
@@ -221,11 +280,14 @@ export function calcEngineeringQualityStats(projects) {
     },
     parallelCheck: {
       ...parallelCheck,
+      processReported: parallelCheck.processTotal,
+      concealedReported: parallelCheck.concealedTotal,
       totalPassed: parallelCheck.processPassed + parallelCheck.concealedPassed,
       totalCount: parallelCheck.processTotal + parallelCheck.concealedTotal,
     },
     supervisorSideBySide,
     selfUploadTotal,
+    docFileUpload,
     qualityPatrol,
     checkDetailStats,
   };
