@@ -30,6 +30,7 @@ import HandoverPanel from './components/panels/HandoverPanel.vue';
 import DisbursementModal from './components/modals/DisbursementModal.vue';
 import ProjectDetailModal from './components/modals/ProjectDetailModal.vue';
 import QualityDetailModal from './components/modals/QualityDetailModal.vue';
+import SupervisorActionModal from './components/modals/SupervisorActionModal.vue';
 
 const projects = ref(SEED_PROJECTS);
 const selectedYear = ref('ALL');
@@ -49,6 +50,7 @@ const acceptanceQuery = ref('');
 const isDisbursementOpen = ref(false);
 const isQualityDetailOpen = ref(false);
 const detailModalProjectId = ref(null);
+const activeSupervisorAction = ref(null);
 
 const expandedPanels = ref({
   overview: false,
@@ -332,6 +334,7 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
             :collapsed="!expandedPanels.personnel"
             :stats="personnelStats"
             @toggle-collapse="togglePanel('personnel')"
+            @supervisor-action="(payload) => (activeSupervisorAction = payload)"
           />
         </div>
         <div class="flex justify-end items-stretch min-h-0">
@@ -388,6 +391,11 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
       :engineering-quality="engineeringQualityStats"
       :rectification-items="rectificationItems"
       @close="isQualityDetailOpen = false"
+    />
+
+    <SupervisorActionModal
+      :action-state="activeSupervisorAction"
+      @close="activeSupervisorAction = null"
     />
   </div>
 </template>

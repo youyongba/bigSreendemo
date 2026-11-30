@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { SEED_PROJECTS } from '../data/seedProjects.js';
 import {
   addSectionDisbursement,
+  buildSupervisorTrackData,
   calcAcceptanceStats,
   calcEngineeringQualityStats,
   calcHandoverStats,
@@ -127,13 +128,25 @@ test('calcRectificationItems & calcMapOverlayPoints detect safety, recorder, tow
   assert.ok(overlay.counts.rectificationTotal > 0);
 });
 
-test('calcPersonnelStats computes check-in data for BOTH supervisor and construction teams', () => {
+test('calcPersonnelStats enriches supervisor project context and buildSupervisorTrackData builds patrol waypoints', () => {
   const stats = calcPersonnelStats(SEED_PROJECTS);
   assert.equal(stats.supervisor.hasCheckInData, true);
   assert.ok(stats.supervisor.actualCheckInsTotal > 0);
   assert.equal(stats.construction.hasCheckInData, true);
   assert.ok(stats.construction.actualCheckInsTotal > 0);
   assert.ok(stats.construction.attendanceRate > 0);
+
+  const firstSup = stats.supervisor.records[0];
+  assert.ok(firstSup.projectId);
+  assert.ok(Array.isArray(firstSup.townships));
+  assert.ok(Array.isArray(firstSup.recorderPoints));
+
+  const todayTrack = buildSupervisorTrackData(firstSup, 'today');
+  const weekTrack = buildSupervisorTrackData(firstSup, 'week');
+  assert.equal(todayTrack.range, 'today');
+  assert.ok(todayTrack.waypoints.length >= 2);
+  assert.ok(todayTrack.totalDistanceKm > 0);
+  assert.ok(weekTrack.totalDistanceKm > todayTrack.totalDistanceKm);
 });
 
 test('calcOrganicFertilizerStats includes designMu, spreadTons, spreadMu, and stockedTons at project level', () => {

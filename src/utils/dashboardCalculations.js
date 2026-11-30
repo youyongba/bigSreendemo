@@ -563,8 +563,14 @@ export function calcPersonnelStats(projects) {
       const rate = req === 0 ? 0 : Math.round((act / req) * 1000) / 10;
       supervisorRecords.push({
         ...sup,
+        projectId: project.id,
         projectName: project.name,
         city: project.city,
+        county: project.county,
+        coords: project.coords ?? null,
+        townships: project.townships ?? [],
+        safetyPoints: project.safetyPoints ?? [],
+        recorderPoints: project.recorderPoints ?? [],
         rate,
       });
     }
@@ -820,4 +826,146 @@ export function toggleSectionOrganicAttribute(projects, projectId, sectionId) {
       }),
     };
   });
+}
+
+function calcCoordsDistanceKm(coordA, coordB) {
+  if (!Array.isArray(coordA) || !Array.isArray(coordB) || coordA.length < 2 || coordB.length < 2) {
+    return 0;
+  }
+  const toRad = (deg) => (deg * Math.PI) / 180;
+  const [lng1, lat1] = coordA;
+  const [lng2, lat2] = coordB;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.max(0.4, Math.round(6371 * c * 10) / 10);
+}
+
+export function buildSupervisorTrackData(supervisor, range = 'today') {
+  const validRange = range === '3days' || range === 'week' ? range : 'today';
+  if (!supervisor) {
+    return {
+      range: validRange,
+      totalDistanceKm: 0,
+      startTime: '--',
+      endTime: '--',
+      waypoints: [],
+    };
+  }
+
+  const baseCoords = Array.isArray(supervisor.coords) && supervisor.coords.length >= 2
+    ? supervisor.coords
+    : [125.32, 43.88];
+
+  const baseWaypoints = [];
+  const townships = supervisor.townships ?? [];
+  const safetyPoints = supervisor.safetyPoints ?? [];
+  const recorderPoints = supervisor.recorderPoints ?? [];
+
+  if (townships[0]) {
+    baseWaypoints.push({
+      id: 'wp-start',
+      label: `${townships[0].name}项目部打卡点`,
+      township: townships[0].name,
+      action: '早班人脸打卡签到',
+      time: '08:25',
+      coords: townships[0].coords ?? baseCoords,
+      status: '正常打卡',
+    });
+  } else {
+    baseWaypoints.push({
+      id: 'wp-start',
+      label: `${supervisor.county ?? ''}项目驻地签到点`,
+      township: supervisor.county ?? '',
+      action: '早班人脸打卡签到',
+      time: '08:25',
+      coords: baseCoords,
+      status: '正常打卡',
+    });
+  }
+
+  if (recorderPoints[0]) {
+    baseWaypoints.push({
+      id: 'wp-rec-1',
+      label: recorderPoints[0].name,
+      township: recorderPoints[0].township ?? townships[0]?.name ?? '',
+      action: '核验现场执法仪与旁站视频',
+      time: '09:40',
+      coords: recorderPoints[0].coords ?? [baseCoords[0] + 0.03, baseCoords[1] + 0.02],
+      status: recorderPoints[0].online ? '在线核验' : '离线复核',
+    });
+  }
+
+  if (safetyPoints[0]) {
+    baseWaypoints.push({
+      id: 'wp-safe-1',
+      label: safetyPoints[0].name,
+      township: safetyPoints[0].township ?? townships[1]?.name ?? townships[0]?.name ?? '',
+      action: '安全标识及围挡巡查',
+      time: '11:10',
+      coords: safetyPoints[0].coords ?? [baseCoords[0] + 0.05, baseCoords[1] - 0.01],
+      status: safetyPoints[0].status === '待整改' ? '隐患复查' : '巡查合格',
+    });
+  }
+
+  if (townships[1]) {
+    baseWaypoints.push({
+      id: 'wp-town-2',
+      label: `${townships[1].name}施工标段`,
+      township: townships[1].name,
+      action: '沟渠衬砌旁站监理',
+      time: '14:15',
+      coords: townships[1].coords ?? [baseCoords[0] - 0.03, baseCoords[1] + 0.04],
+      status: '旁站记录',
+    });
+  }
+
+  if (recorderPoints[1]) {
+    baseWaypoints.push({
+      id: 'wp-rec-2',
+      label: recorderPoints[1].name,
+      township: recorderPoints[1].township ?? townships[1]?.name ?? '',
+      action: '隐蔽工程验收前影像复核',
+      time: '15:50',
+      coords: recorderPoints[1].coords ?? [baseCoords[0] - 0.04, baseCoords[1] - 0.02],
+      status: recorderPoints[1].online ? '在线核验' : '离线复核',
+    });
+  } else {
+    baseWaypoints.push({
+      id: 'wp-end',
+      label: `${supervisor.projectName ?? '项目区'}综合验收点`,
+      township: townships[townships.length - 1]?.name ?? '',
+      action: '施工日志签认与收工打卡',
+      time: supervisor.lastCheckInTime || '16:30',
+      coords: [baseCoords[0] + 0.018, baseCoords[1] + 0.026],
+      status: '已签认',
+    });
+  }
+
+  const multiplier = validRange === 'today' ? 1 : validRange === '3days' ? 2.8 : 6.4;
+  const datePrefix = validRange === 'today' ? '今日' : validRange === '3days' ? '近3日' : '本周';
+
+  const waypoints = baseWaypoints.map((wp, idx) => ({
+    ...wp,
+    seq: idx + 1,
+    timeLabel: validRange === 'today' ? wp.time : `${datePrefix} ${wp.time}`,
+  }));
+
+  let segmentDistance = 0;
+  for (let i = 1; i < waypoints.length; i += 1) {
+    segmentDistance += calcCoordsDistanceKm(waypoints[i - 1].coords, waypoints[i].coords);
+  }
+  const baseDistance = Math.max(2.4, Math.round(segmentDistance * 10) / 10);
+  const totalDistanceKm = Math.round(baseDistance * multiplier * 10) / 10;
+
+  return {
+    range: validRange,
+    totalDistanceKm,
+    startTime: waypoints[0]?.timeLabel ?? '--',
+    endTime: waypoints[waypoints.length - 1]?.timeLabel ?? '--',
+    waypoints,
+  };
 }
