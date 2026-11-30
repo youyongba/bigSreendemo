@@ -123,7 +123,7 @@ function handleFormSubmit() {
           v-if="sections.length === 0"
           class="py-10 text-center text-sm text-slate-400"
         >
-          当前年份/区域筛选下暂无处于「施工中」状态的标段，请切换至 2025年、2026年 或 全部年份。
+          当前区域筛选下暂无处于「施工中」状态的标段。
         </div>
         <form v-else class="flex flex-col gap-4" @submit.prevent="handleFormSubmit">
           <div>

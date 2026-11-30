@@ -1,11 +1,10 @@
 <script setup>
-import { onBeforeUnmount, ref } from 'vue';
-import { Banknote, CircleDot, RotateCcw, Square, Video } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref } from 'vue';
+import { CircleDot, RotateCcw, Square, UserCircle2, Video } from 'lucide-vue-next';
 
 const props = defineProps({
-  activeRole: { type: String, required: true }, // 'province' | 'city' | 'county'
   activeLevel: { type: Number, required: true }, // 1 | 2 | 3
-  selectedYear: { type: [String, Number], required: true },
+  accountRole: { type: String, default: 'province' }, // 'province' | 'city' | 'county'
   selectedCity: { type: String, default: null },
   selectedCounty: { type: String, default: null },
   level3Projects: { type: Array, default: () => [] },
@@ -17,29 +16,22 @@ const props = defineProps({
 });
 
 const emit = defineEmits([
-  'select-role',
-  'select-year',
   'go-back-province',
   'go-back-city',
-  'open-disbursement',
   'select-project-id',
   'update-level3-filter',
   'reset-level3-filters',
 ]);
 
-const ROLE_OPTIONS = [
-  { value: 'province', label: '省级角色（一级）' },
-  { value: 'city', label: '市级角色（二级）' },
-  { value: 'county', label: '县级角色（三级）' },
-];
+const ACCOUNT_PRESETS = {
+  province: { name: '张建华', roleLabel: '省级管理员' },
+  city: { name: '李志伟', roleLabel: '市级管理员' },
+  county: { name: '王海峰', roleLabel: '县级管理员' },
+};
 
-const YEAR_OPTIONS = [
-  { value: 'ALL', label: '全部年份' },
-  { value: 2023, label: '2023年' },
-  { value: 2024, label: '2024年' },
-  { value: 2025, label: '2025年' },
-  { value: 2026, label: '2026年' },
-];
+const currentAccount = computed(
+  () => ACCOUNT_PRESETS[props.accountRole] ?? ACCOUNT_PRESETS.province
+);
 
 // 录屏状态
 const isRecording = ref(false);
@@ -137,69 +129,21 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="bg-[#0B1426] border-b border-slate-800 shrink-0">
+  <header class="bg-[#0B1426] border-b border-slate-800 shrink-0 relative z-30">
     <!-- 主顶栏 -->
     <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
-      <!-- Zone 1: 品牌名称 + 角色视角切换 -->
-      <div class="flex items-center gap-3 min-w-0 shrink-0">
-        <div class="flex items-baseline gap-2">
-          <h1 class="text-lg font-bold tracking-wider text-slate-50 whitespace-nowrap shrink-0">
-            吉农全档
-          </h1>
-          <span class="hidden md:inline text-xs font-medium text-slate-400 whitespace-nowrap shrink-0">
-            吉林省高标准农田建设全档案大屏
-          </span>
-        </div>
-
-        <!-- 角色层级切换 -->
-        <div
-          role="group"
-          aria-label="管理角色层级切换"
-          class="flex items-center gap-0.5 p-0.5 bg-[#08101E] border border-slate-800 rounded-md"
-        >
-          <button
-            v-for="role in ROLE_OPTIONS"
-            :key="role.value"
-            type="button"
-            :data-testid="`role-btn-${role.value}`"
-            :aria-pressed="activeRole === role.value"
-            :class="[
-              'px-2.5 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-              activeRole === role.value
-                ? 'bg-emerald-600 text-white'
-                : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70',
-            ]"
-            @click="emit('select-role', role.value)"
-          >
-            {{ role.label }}
-          </button>
-        </div>
+      <!-- 品牌名称 -->
+      <div class="flex items-baseline gap-2 min-w-0 shrink-0">
+        <h1 class="text-lg font-bold tracking-wider text-slate-50 whitespace-nowrap shrink-0">
+          吉农全档
+        </h1>
+        <span class="hidden md:inline text-xs font-medium text-slate-400 whitespace-nowrap shrink-0">
+          吉林省高标准农田建设全档案大屏
+        </span>
       </div>
 
-      <!-- Zone 2: 年份拆分 -->
-      <nav
-        aria-label="项目年份拆分"
-        class="flex items-center gap-1 p-0.5 bg-[#08101E] border border-slate-800 rounded-md"
-      >
-        <button
-          v-for="opt in YEAR_OPTIONS"
-          :key="String(opt.value)"
-          type="button"
-          :aria-pressed="selectedYear === opt.value"
-          :class="[
-            'px-2.5 py-1 text-[11px] font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer',
-            selectedYear === opt.value
-              ? 'bg-sky-600 text-white'
-              : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70',
-          ]"
-          @click="emit('select-year', opt.value)"
-        >
-          {{ opt.label }}
-        </button>
-      </nav>
-
-      <!-- Zone 3: 区域返回 + 标段拨付 + 录屏功能 -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- 区域返回 + 录屏功能 + 账号姓名与角色文字链（不展开） -->
+      <div class="flex items-center gap-3 shrink-0">
         <button
           v-if="activeLevel === 3 && selectedCity"
           type="button"
@@ -219,16 +163,7 @@ onBeforeUnmount(() => {
           <span>返回全省</span>
         </button>
 
-        <button
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-1 text-[11px] font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          @click="emit('open-disbursement')"
-        >
-          <Banknote class="w-3.5 h-3.5" aria-hidden="true" />
-          <span>标段拨付录入</span>
-        </button>
-
-        <!-- 录屏功能按钮（全层级保留，三级页重点保留） -->
+        <!-- 录屏功能按钮 -->
         <button
           type="button"
           data-testid="screen-record-btn"
@@ -247,6 +182,17 @@ onBeforeUnmount(() => {
             {{ isRecording ? `停止录屏 (${formatDuration(recordSeconds)})` : '开始录屏' }}
           </span>
         </button>
+
+        <!-- 右上角账号信息：仅显示姓名与角色文字，不展开 -->
+        <div
+          data-testid="account-info-text"
+          class="inline-flex items-center gap-1.5 pl-1 text-xs whitespace-nowrap shrink-0"
+        >
+          <UserCircle2 class="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+          <span class="font-medium text-slate-100">{{ currentAccount.name }}</span>
+          <span class="text-slate-500" aria-hidden="true">·</span>
+          <span class="text-sky-300 font-medium">{{ currentAccount.roleLabel }}</span>
+        </div>
       </div>
     </div>
 

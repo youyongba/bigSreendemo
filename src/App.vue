@@ -32,8 +32,8 @@ import ProjectDetailModal from './components/modals/ProjectDetailModal.vue';
 import QualityDetailModal from './components/modals/QualityDetailModal.vue';
 
 const projects = ref(SEED_PROJECTS);
-const selectedYear = ref(2025);
-const activeRole = ref('province'); // 'province' | 'city' | 'county'
+const selectedYear = ref('ALL');
+const accountRole = ref('province'); // 'province' | 'city' | 'county'
 const activeLevel = ref(1); // 1 | 2 | 3
 const selectedCity = ref(null);
 const selectedCounty = ref(null);
@@ -49,6 +49,23 @@ const acceptanceQuery = ref('');
 const isDisbursementOpen = ref(false);
 const isQualityDetailOpen = ref(false);
 const detailModalProjectId = ref(null);
+
+const expandedPanels = ref({
+  overview: false,
+  progress: false,
+  quality: false,
+  personnel: false,
+  organic: false,
+  acceptance: false,
+  handover: false,
+});
+
+function togglePanel(key) {
+  expandedPanels.value = {
+    ...expandedPanels.value,
+    [key]: !expandedPanels.value[key],
+  };
+}
 
 const yearProjects = computed(() =>
   filterProjects(projects.value, selectedYear.value, null, null)
@@ -163,54 +180,10 @@ const detailModalProject = computed(
   () => projects.value.find((p) => p.id === detailModalProjectId.value) ?? null
 );
 
-function handleSelectRole(role) {
-  activeRole.value = role;
-  if (role === 'province') {
-    activeLevel.value = 1;
-    selectedCity.value = null;
-    selectedCounty.value = null;
-  } else if (role === 'city') {
-    const fallbackProject = activeOverviewProjectRaw.value ?? yearProjects.value[0];
-    if (!selectedCity.value && fallbackProject) {
-      selectedCity.value = fallbackProject.city;
-    }
-    selectedCounty.value = null;
-    activeLevel.value = 2;
-  } else if (role === 'county') {
-    const fallbackProject = activeOverviewProjectRaw.value ?? yearProjects.value[0];
-    if (fallbackProject) {
-      selectedCity.value = selectedCity.value ?? fallbackProject.city;
-      selectedCounty.value = selectedCounty.value ?? fallbackProject.county;
-    }
-    activeLevel.value = 3;
-  }
-}
-
-function handleSelectYear(yr) {
-  selectedYear.value = yr;
-  level3Filters.value = { township: 'ALL', sectionId: 'ALL', category: 'ALL' };
-  const nextYearList = filterProjects(projects.value, yr, null, null);
-  if (activeLevel.value === 2 && selectedCity.value) {
-    const hasCity = nextYearList.some((p) => p.city === selectedCity.value);
-    if (!hasCity) {
-      selectedCity.value = nextYearList[0]?.city ?? null;
-    }
-  } else if (activeLevel.value === 3) {
-    const hasCounty = nextYearList.some(
-      (p) => p.city === selectedCity.value && p.county === selectedCounty.value
-    );
-    if (!hasCounty && nextYearList[0]) {
-      selectedCity.value = nextYearList[0].city;
-      selectedCounty.value = nextYearList[0].county;
-    }
-  }
-}
-
 function handleMapSelectCity(cityName) {
   selectedCity.value = cityName;
   selectedCounty.value = null;
   activeLevel.value = 2;
-  activeRole.value = 'city';
 }
 
 function handleMapSelectCounty(countyName) {
@@ -222,7 +195,6 @@ function handleMapSelectCounty(countyName) {
   ).length > 0;
   selectedCounty.value = countyName;
   activeLevel.value = 3;
-  activeRole.value = 'county';
   if (!hasProjectsInCounty) {
     // 若所点击区县暂无本年份项目，依然保留县域边界地图展示
     activeOverviewProjectId.value = null;
@@ -231,9 +203,12 @@ function handleMapSelectCounty(countyName) {
 
 function handleGoLevel(level) {
   if (level === 1) {
-    handleSelectRole('province');
+    activeLevel.value = 1;
+    selectedCity.value = null;
+    selectedCounty.value = null;
   } else if (level === 2 && selectedCity.value) {
-    handleSelectRole('city');
+    selectedCounty.value = null;
+    activeLevel.value = 2;
   }
 }
 
@@ -271,9 +246,8 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
 <template>
   <div class="min-h-screen xl:h-screen flex flex-col bg-[#08101E] text-slate-100 xl:overflow-hidden">
     <TopBar
-      :active-role="activeRole"
       :active-level="activeLevel"
-      :selected-year="selectedYear"
+      :account-role="accountRole"
       :selected-city="selectedCity"
       :selected-county="selectedCounty"
       :level3-projects="regionProjects"
@@ -282,37 +256,16 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
       :section-options="sectionOptions"
       :category-options="categoryOptions"
       :level3-filters="level3Filters"
-      @select-role="handleSelectRole"
-      @select-year="handleSelectYear"
       @go-back-province="handleGoLevel(1)"
       @go-back-city="handleGoLevel(2)"
-      @open-disbursement="isDisbursementOpen = true"
       @select-project-id="(id) => (activeOverviewProjectId = id)"
       @update-level3-filter="handleUpdateLevel3Filter"
       @reset-level3-filters="handleResetLevel3Filters"
     />
 
-    <main class="flex-1 min-h-0 p-2.5 grid grid-cols-1 xl:grid-cols-12 gap-2.5 overflow-y-auto xl:overflow-hidden">
-      <!-- Left Column: 左一 项目概况手风琴, 左二 项目进度, 左三 工程质量（无农田规划区、无预警信息） -->
-      <div class="xl:col-span-3 flex flex-col xl:grid xl:grid-rows-[minmax(0,0.92fr)_minmax(0,0.90fr)_minmax(0,1.38fr)] gap-2.5 min-h-0 xl:h-full">
-        <ProjectOverviewPanel
-          :projects="regionProjects"
-          :active-project-id="activeOverviewProjectId"
-          @select-project-id="(id) => (activeOverviewProjectId = id)"
-          @open-project-detail="(p) => (detailModalProjectId = p.id)"
-        />
-        <ProgressPanel
-          :project="activeOverviewProject"
-          @select-project="(p) => (detailModalProjectId = p.id)"
-        />
-        <QualityPanel
-          :stats="engineeringQualityStats"
-          @open-detail="isQualityDetailOpen = true"
-        />
-      </div>
-
-      <!-- Center Column: 中间地图 + 中下 -->
-      <div class="xl:col-span-6 flex flex-col gap-2.5 min-h-[540px] xl:min-h-0 xl:h-full">
+    <main class="relative flex-1 min-h-0 p-2.5 flex flex-col gap-2.5 overflow-y-auto xl:overflow-hidden">
+      <!-- Center Column: 中间地图 + 中下（全宽居中展示，左右留出收起边栏间距） -->
+      <div class="order-2 xl:order-none flex-1 min-h-[540px] xl:min-h-0 xl:h-full flex flex-col gap-2.5 xl:pl-[54px] xl:pr-[54px]">
         <JilinMapPanel
           :projects="scopedProjects"
           :city-stats="mapCityStats"
@@ -334,23 +287,85 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
         />
       </div>
 
-      <!-- Right Column: 右一 ~ 右四 -->
-      <div class="xl:col-span-3 flex flex-col xl:grid xl:grid-rows-4 gap-2.5 min-h-0 xl:h-full">
-        <PersonnelPanel :stats="personnelStats" />
-        <OrganicPanel
-          :stats="organicStats"
-          @select-project-id="(id) => (detailModalProjectId = id)"
-        />
-        <AcceptancePanel
-          :stats="acceptanceStats"
-          :query="acceptanceQuery"
-          @update:query="(q) => (acceptanceQuery = q)"
-          @select-project-id="(id) => (detailModalProjectId = id)"
-        />
-        <HandoverPanel
-          :stats="handoverStats"
-          @select-project-id="(id) => (detailModalProjectId = id)"
-        />
+      <!-- Left Column: 左一 项目概况, 左二 项目进度, 左三 工程质量（各自默认向左收起，点击可独立展开/收起） -->
+      <div class="order-1 xl:order-none xl:absolute xl:left-2.5 xl:top-2.5 xl:bottom-2.5 xl:w-[356px] xl:z-20 xl:pointer-events-none flex flex-col xl:grid xl:grid-rows-[minmax(0,0.92fr)_minmax(0,0.90fr)_minmax(0,1.38fr)] gap-2.5 min-h-0">
+        <div class="flex justify-start items-stretch min-h-0">
+          <ProjectOverviewPanel
+            collapsible
+            collapse-direction="left"
+            :collapsed="!expandedPanels.overview"
+            :projects="regionProjects"
+            :active-project-id="activeOverviewProjectId"
+            @toggle-collapse="togglePanel('overview')"
+            @select-project-id="(id) => (activeOverviewProjectId = id)"
+            @open-project-detail="(p) => (detailModalProjectId = p.id)"
+          />
+        </div>
+        <div class="flex justify-start items-stretch min-h-0">
+          <ProgressPanel
+            collapsible
+            collapse-direction="left"
+            :collapsed="!expandedPanels.progress"
+            :project="activeOverviewProject"
+            @toggle-collapse="togglePanel('progress')"
+            @select-project="(p) => (detailModalProjectId = p.id)"
+          />
+        </div>
+        <div class="flex justify-start items-stretch min-h-0">
+          <QualityPanel
+            collapsible
+            collapse-direction="left"
+            :collapsed="!expandedPanels.quality"
+            :stats="engineeringQualityStats"
+            @toggle-collapse="togglePanel('quality')"
+            @open-detail="isQualityDetailOpen = true"
+          />
+        </div>
+      </div>
+
+      <!-- Right Column: 右一 人员管理, 右二 有机肥管理, 右三 验收管理, 右四 移交管护（各自默认向右收起，点击可独立展开/收起） -->
+      <div class="order-3 xl:order-none xl:absolute xl:right-2.5 xl:top-2.5 xl:bottom-2.5 xl:w-[356px] xl:z-20 xl:pointer-events-none flex flex-col xl:grid xl:grid-rows-4 gap-2.5 min-h-0">
+        <div class="flex justify-end items-stretch min-h-0">
+          <PersonnelPanel
+            collapsible
+            collapse-direction="right"
+            :collapsed="!expandedPanels.personnel"
+            :stats="personnelStats"
+            @toggle-collapse="togglePanel('personnel')"
+          />
+        </div>
+        <div class="flex justify-end items-stretch min-h-0">
+          <OrganicPanel
+            collapsible
+            collapse-direction="right"
+            :collapsed="!expandedPanels.organic"
+            :stats="organicStats"
+            @toggle-collapse="togglePanel('organic')"
+            @select-project-id="(id) => (detailModalProjectId = id)"
+          />
+        </div>
+        <div class="flex justify-end items-stretch min-h-0">
+          <AcceptancePanel
+            collapsible
+            collapse-direction="right"
+            :collapsed="!expandedPanels.acceptance"
+            :stats="acceptanceStats"
+            :query="acceptanceQuery"
+            @toggle-collapse="togglePanel('acceptance')"
+            @update:query="(q) => (acceptanceQuery = q)"
+            @select-project-id="(id) => (detailModalProjectId = id)"
+          />
+        </div>
+        <div class="flex justify-end items-stretch min-h-0">
+          <HandoverPanel
+            collapsible
+            collapse-direction="right"
+            :collapsed="!expandedPanels.handover"
+            :stats="handoverStats"
+            @toggle-collapse="togglePanel('handover')"
+            @select-project-id="(id) => (detailModalProjectId = id)"
+          />
+        </div>
       </div>
     </main>
 

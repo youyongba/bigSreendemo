@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import { ChevronDown, ExternalLink } from 'lucide-vue-next';
 import PanelShell from '../PanelShell.vue';
 
@@ -30,15 +30,10 @@ function toggleAccordion(key) {
   openSection.value = openSection.value === key ? null : key;
 }
 
-const accordionItems = computed(() => {
-  const hasZones = (activeProject.value?.projectZones?.length ?? 0) > 0;
-  return [
-    { key: 'basic', title: '项目基本信息' },
-    { key: 'scale', title: '建设规模与资金构成' },
-    { key: 'units', title: '参建主体单位' },
-    { key: 'towns', title: hasZones ? '覆盖乡镇与项目区' : '覆盖乡镇' },
-  ];
-});
+const ACCORDION_ITEMS = [
+  { key: 'basic', title: '项目基本信息' },
+  { key: 'scale', title: '建设规模与资金构成' },
+];
 </script>
 
 <template>
@@ -87,7 +82,7 @@ const accordionItems = computed(() => {
       v-if="!activeProject"
       class="flex-1 flex items-center justify-center text-xs text-slate-400"
     >
-      请选择年份或区域查看项目概况
+      当前区域暂无项目概况
     </div>
 
     <!-- 手风琴项目概况 -->
@@ -96,7 +91,7 @@ const accordionItems = computed(() => {
       class="flex-1 min-h-0 flex flex-col gap-1 overflow-y-auto panel-scroll pr-1"
     >
       <div
-        v-for="item in accordionItems"
+        v-for="item in ACCORDION_ITEMS"
         :key="item.key"
         class="rounded border border-slate-800/90 bg-[#091222] shrink-0 overflow-hidden"
       >
@@ -170,57 +165,6 @@ const accordionItems = computed(() => {
                   {{ (activeProject.overview?.localFunding ?? 0).toLocaleString('zh-CN') }} 万元
                 </div>
               </div>
-            </div>
-          </template>
-
-          <template v-else-if="item.key === 'units'">
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 shrink-0">建设单位</span>
-              <span class="text-slate-200 truncate">
-                {{ activeProject.overview?.constructionUnit ?? '-' }}
-              </span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 shrink-0">设计单位</span>
-              <span class="text-slate-200 truncate">
-                {{ activeProject.overview?.designUnit ?? '-' }}
-              </span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 shrink-0">监理机构</span>
-              <span class="text-slate-200 truncate">
-                {{ activeProject.overview?.superviseOrg ?? '-' }}
-              </span>
-            </div>
-            <div class="flex justify-between gap-2">
-              <span class="text-slate-400 shrink-0">标段划分</span>
-              <span class="font-mono-num text-sky-300">
-                共 {{ activeProject.sections?.length ?? 0 }} 个标段
-              </span>
-            </div>
-          </template>
-
-          <template v-else-if="item.key === 'towns'">
-            <div class="flex flex-wrap gap-1.5">
-              <span
-                v-for="tw in activeProject.townships ?? []"
-                :key="tw.id"
-                class="px-1.5 py-0.5 rounded bg-[#08101E] border border-slate-800 text-[10px] text-slate-300 font-mono-num"
-              >
-                {{ tw.name }} · {{ tw.areaMu }}万亩 ({{ tw.progressPercent }}%)
-              </span>
-            </div>
-            <div
-              v-if="(activeProject.projectZones?.length ?? 0) > 0"
-              class="mt-1.5 pt-1 border-t border-slate-800/60 flex flex-wrap gap-1"
-            >
-              <span
-                v-for="z in activeProject.projectZones"
-                :key="z.id"
-                class="px-1.5 py-0.5 rounded bg-[#091A30] border border-sky-800/50 text-[10px] text-sky-300 font-mono-num"
-              >
-                {{ z.name }} ({{ z.progressPercent }}%)
-              </span>
             </div>
           </template>
         </div>
