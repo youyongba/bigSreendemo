@@ -52,20 +52,56 @@ const isQualityDetailOpen = ref(false);
 const detailModalProjectId = ref(null);
 const activeSupervisorAction = ref(null);
 
+// 8个核心业务模块默认全部收起，与默认视觉稿保持一致
 const expandedPanels = ref({
   overview: false,
   progress: false,
   quality: false,
+  investment: false,
   personnel: false,
   organic: false,
   acceptance: false,
   handover: false,
 });
 
+const isAllExpanded = computed(() =>
+  Object.values(expandedPanels.value).every(Boolean)
+);
+
+const hasLeftExpanded = computed(
+  () =>
+    expandedPanels.value.overview ||
+    expandedPanels.value.progress ||
+    expandedPanels.value.quality ||
+    expandedPanels.value.investment
+);
+
+const hasRightExpanded = computed(
+  () =>
+    expandedPanels.value.personnel ||
+    expandedPanels.value.organic ||
+    expandedPanels.value.acceptance ||
+    expandedPanels.value.handover
+);
+
 function togglePanel(key) {
   expandedPanels.value = {
     ...expandedPanels.value,
     [key]: !expandedPanels.value[key],
+  };
+}
+
+function toggleAllPanels() {
+  const next = !isAllExpanded.value;
+  expandedPanels.value = {
+    overview: next,
+    progress: next,
+    quality: next,
+    investment: next,
+    personnel: next,
+    organic: next,
+    acceptance: next,
+    handover: next,
   };
 }
 
@@ -198,7 +234,6 @@ function handleMapSelectCounty(countyName) {
   selectedCounty.value = countyName;
   activeLevel.value = 3;
   if (!hasProjectsInCounty) {
-    // 若所点击区县暂无本年份项目，依然保留县域边界地图展示
     activeOverviewProjectId.value = null;
   }
 }
@@ -212,6 +247,12 @@ function handleGoLevel(level) {
     selectedCounty.value = null;
     activeLevel.value = 2;
   }
+}
+
+function handleExitSession() {
+  handleGoLevel(1);
+  acceptanceQuery.value = '';
+  level3Filters.value = { township: 'ALL', sectionId: 'ALL', category: 'ALL' };
 }
 
 function handleSelectProjectFromMap(project) {
@@ -246,7 +287,7 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
 </script>
 
 <template>
-  <div class="min-h-screen xl:h-screen flex flex-col bg-[#08101E] text-slate-100 xl:overflow-hidden">
+  <div class="min-h-screen xl:h-screen flex flex-col tech-screen-bg text-[#E6FAF5] xl:overflow-hidden">
     <TopBar
       :active-level="activeLevel"
       :account-role="accountRole"
@@ -263,11 +304,18 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
       @select-project-id="(id) => (activeOverviewProjectId = id)"
       @update-level3-filter="handleUpdateLevel3Filter"
       @reset-level3-filters="handleResetLevel3Filters"
+      @exit-session="handleExitSession"
     />
 
-    <main class="relative flex-1 min-h-0 p-2.5 flex flex-col gap-2.5 overflow-y-auto xl:overflow-hidden">
-      <!-- Center Column: 中间地图 + 中下（全宽居中展示，左右留出收起边栏间距） -->
-      <div class="order-2 xl:order-none flex-1 min-h-[540px] xl:min-h-0 xl:h-full flex flex-col gap-2.5 xl:pl-[54px] xl:pr-[54px]">
+    <main class="relative flex-1 min-h-0 px-2.5 pt-2 pb-1.5 flex flex-col gap-2 overflow-y-auto xl:overflow-hidden">
+      <!-- 中央光环底盘 + 吉林省ECharts立体地图（随左右面板展开自动居中缩放，避免遮挡） -->
+      <div
+        :class="[
+          'order-2 xl:order-none flex-1 min-h-[520px] xl:min-h-0 xl:h-full flex flex-col transition-[padding] duration-200',
+          hasLeftExpanded ? 'xl:pl-[384px]' : 'xl:pl-[92px]',
+          hasRightExpanded ? 'xl:pr-[396px]' : 'xl:pr-[92px]',
+        ]"
+      >
         <JilinMapPanel
           :projects="scopedProjects"
           :city-stats="mapCityStats"
@@ -281,20 +329,37 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
           @go-level="handleGoLevel"
           @open-rectify-detail="isQualityDetailOpen = true"
         />
-        <CenterBottomPanel
-          :investment-stats="investmentStats"
-          :safety-stats="safetyStats"
-          :overlay-counts="overlayCounts"
-          @open-disbursement="isDisbursementOpen = true"
-        />
       </div>
 
-      <!-- Left Column: 左一 项目概况, 左二 项目进度, 左三 工程质量（各自默认向左收起，点击可独立展开/收起） -->
-      <div class="order-1 xl:order-none xl:absolute xl:left-2.5 xl:top-2.5 xl:bottom-2.5 xl:w-[356px] xl:z-20 xl:pointer-events-none flex flex-col xl:grid xl:grid-rows-[minmax(0,0.92fr)_minmax(0,0.90fr)_minmax(0,1.38fr)] gap-2.5 min-h-0">
-        <div class="flex justify-start items-stretch min-h-0">
+      <!-- 收起态左右弧形装饰线（与 152->72px 外切图保持同比例弧度，外移 41/40px 贴合四联标签外缘） -->
+      <img
+        v-if="!hasLeftExpanded"
+        src="/assets/aistudio/____2x_25fe5f2f.png"
+        alt=""
+        class="hidden xl:block pointer-events-none absolute left-[41px] top-2 bottom-1.5 h-[calc(100%-14px)] w-[72px] object-fill z-25 opacity-95 select-none"
+      />
+      <img
+        v-if="!hasRightExpanded"
+        src="/assets/aistudio/_______2_2x_1934034d.png"
+        alt=""
+        class="hidden xl:block pointer-events-none absolute right-[40px] top-2 bottom-1.5 h-[calc(100%-14px)] w-[72px] object-fill z-25 opacity-95 select-none"
+      />
+
+      <!-- 左侧四模块：左一 项目概况、左二 项目进度、左三 工程质量、左四 投资与资金拨付/安全管理与设备在线 -->
+      <div
+        :class="[
+          'order-1 xl:order-none xl:absolute xl:left-2.5 xl:top-2 xl:bottom-1.5 xl:z-20 xl:pointer-events-none flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)] gap-2 min-h-0',
+          hasLeftExpanded
+            ? 'xl:w-[376px] xl:grid-rows-[minmax(0,0.98fr)_minmax(0,1.02fr)_minmax(0,0.98fr)_minmax(0,0.84fr)]'
+            : 'xl:w-[72px] xl:grid-rows-4',
+        ]"
+      >
+        <div class="flex justify-start items-stretch min-h-0 min-w-0">
           <ProjectOverviewPanel
             collapsible
             collapse-direction="left"
+            tab-shape="outer"
+            tab-bg="/assets/aistudio/___2x_015ae060.png"
             :collapsed="!expandedPanels.overview"
             :projects="regionProjects"
             :active-project-id="activeOverviewProjectId"
@@ -303,54 +368,90 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
             @open-project-detail="(p) => (detailModalProjectId = p.id)"
           />
         </div>
-        <div class="flex justify-start items-stretch min-h-0">
+
+        <div class="flex justify-start items-stretch min-h-0 min-w-0">
           <ProgressPanel
             collapsible
             collapse-direction="left"
+            tab-shape="inner"
+            tab-bg="/assets/aistudio/____1_2x_38a1fbc1.png"
             :collapsed="!expandedPanels.progress"
             :project="activeOverviewProject"
             @toggle-collapse="togglePanel('progress')"
             @select-project="(p) => (detailModalProjectId = p.id)"
           />
         </div>
-        <div class="flex justify-start items-stretch min-h-0">
+
+        <div class="flex justify-start items-stretch min-h-0 min-w-0">
           <QualityPanel
             collapsible
             collapse-direction="left"
+            tab-shape="inner"
+            tab-bg="/assets/aistudio/____2_2x_5fab1820.png"
             :collapsed="!expandedPanels.quality"
             :stats="engineeringQualityStats"
             @toggle-collapse="togglePanel('quality')"
             @open-detail="isQualityDetailOpen = true"
           />
         </div>
+
+        <div class="flex justify-start items-stretch min-h-0 min-w-0">
+          <CenterBottomPanel
+            collapsible
+            collapse-direction="left"
+            tab-shape="outer"
+            tab-bg="/assets/aistudio/____2x_57f4319d.png"
+            :collapsed="!expandedPanels.investment"
+            :investment-stats="investmentStats"
+            :safety-stats="safetyStats"
+            :overlay-counts="overlayCounts"
+            @toggle-collapse="togglePanel('investment')"
+            @open-disbursement="isDisbursementOpen = true"
+          />
+        </div>
       </div>
 
-      <!-- Right Column: 右一 人员管理, 右二 有机肥管理, 右三 验收管理, 右四 移交管护（各自默认向右收起，点击可独立展开/收起） -->
-      <div class="order-3 xl:order-none xl:absolute xl:right-2.5 xl:top-2.5 xl:bottom-2.5 xl:w-[356px] xl:z-20 xl:pointer-events-none flex flex-col xl:grid xl:grid-rows-4 gap-2.5 min-h-0">
-        <div class="flex justify-end items-stretch min-h-0">
+      <!-- 右侧四模块：右一 人员管理、右二 有机肥管理、右三 验收管理、右四 移交管护 -->
+      <div
+        :class="[
+          'order-3 xl:order-none xl:absolute xl:right-2.5 xl:top-2 xl:bottom-1.5 xl:z-20 xl:pointer-events-none flex flex-col xl:grid xl:grid-cols-[minmax(0,1fr)] gap-2 min-h-0',
+          hasRightExpanded
+            ? 'xl:w-[388px] xl:grid-rows-[minmax(0,1.16fr)_minmax(0,0.96fr)_minmax(0,1fr)_minmax(0,0.88fr)]'
+            : 'xl:w-[72px] xl:grid-rows-4',
+        ]"
+      >
+        <div class="flex justify-end items-stretch min-h-0 min-w-0">
           <PersonnelPanel
             collapsible
             collapse-direction="right"
+            tab-shape="outer"
+            tab-bg="/assets/aistudio/___675_2x_dca6e66e.png"
             :collapsed="!expandedPanels.personnel"
             :stats="personnelStats"
             @toggle-collapse="togglePanel('personnel')"
             @supervisor-action="(payload) => (activeSupervisorAction = payload)"
           />
         </div>
-        <div class="flex justify-end items-stretch min-h-0">
+
+        <div class="flex justify-end items-stretch min-h-0 min-w-0">
           <OrganicPanel
             collapsible
             collapse-direction="right"
+            tab-shape="inner"
+            tab-bg="/assets/aistudio/_____2x_1__77cde2c0.png"
             :collapsed="!expandedPanels.organic"
             :stats="organicStats"
             @toggle-collapse="togglePanel('organic')"
             @select-project-id="(id) => (detailModalProjectId = id)"
           />
         </div>
-        <div class="flex justify-end items-stretch min-h-0">
+
+        <div class="flex justify-end items-stretch min-h-0 min-w-0">
           <AcceptancePanel
             collapsible
             collapse-direction="right"
+            tab-shape="inner"
+            tab-bg="/assets/aistudio/_____2x_ed3d9ee0.png"
             :collapsed="!expandedPanels.acceptance"
             :stats="acceptanceStats"
             :query="acceptanceQuery"
@@ -359,10 +460,13 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
             @select-project-id="(id) => (detailModalProjectId = id)"
           />
         </div>
-        <div class="flex justify-end items-stretch min-h-0">
+
+        <div class="flex justify-end items-stretch min-h-0 min-w-0">
           <HandoverPanel
             collapsible
             collapse-direction="right"
+            tab-shape="outer"
+            tab-bg="/assets/aistudio/___674_2x_3758a40e.png"
             :collapsed="!expandedPanels.handover"
             :stats="handoverStats"
             @toggle-collapse="togglePanel('handover')"
@@ -371,6 +475,29 @@ function handleToggleOrganicAttribute(projectId, sectionId) {
         </div>
       </div>
     </main>
+
+    <!-- 底部边框与全局 展开 ▲ / 收起 ▼ 控制条（按 2423:130 原比例还原底框切图） -->
+    <footer
+      class="relative w-full aspect-[2423/130] min-h-[56px] xl:-mt-[4.3vw] shrink-0 flex items-end justify-center bg-[length:100%_100%] bg-no-repeat bg-bottom select-none pointer-events-none z-30"
+      style="background-image: url('/assets/aistudio/__1623_2x_b28300bc.png')"
+    >
+      <div class="w-full h-[54%] flex items-center justify-center pt-3">
+        <button
+          type="button"
+          data-testid="toggle-all-panels-btn"
+          :aria-expanded="isAllExpanded"
+          class="pointer-events-auto inline-flex items-center gap-1.5 px-8 h-[28px] text-[13px] font-bold tracking-[0.16em] text-[#E6FFF9] hover:text-[#6EFFDF] transition-colors cursor-pointer"
+          @click="toggleAllPanels"
+        >
+          <span>{{ isAllExpanded ? '收起' : '展开' }}</span>
+          <img
+            :src="isAllExpanded ? '/assets/aistudio/____2x_67a940d0.png' : '/assets/aistudio/____2x_a3eb23c8.png'"
+            alt=""
+            class="w-3 h-2.5 object-contain"
+          />
+        </button>
+      </div>
+    </footer>
 
     <DisbursementModal
       :is-open="isDisbursementOpen"

@@ -184,23 +184,23 @@ function handleReconnect() {
     aria-modal="true"
     aria-labelledby="supervisor-action-title"
     data-testid="supervisor-action-modal"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-[#010807]/80 backdrop-blur-sm p-4"
   >
-    <div class="w-full max-w-3xl bg-[#0E182B] border border-slate-700 rounded-lg overflow-hidden shadow-2xl">
-      <header class="flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-800 bg-[#111F38]">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
+    <div class="w-full max-w-3xl sci-card rounded-[6px] overflow-hidden">
+      <header class="flex items-start justify-between gap-3 px-4 py-2.5 border-b border-[#1A6256]/70 bg-[#041B19]/90">
+        <div class="flex-1 min-w-0">
+          <div class="sci-header-bar h-[26px] pl-6 pr-3 flex items-center gap-2">
             <h2
               id="supervisor-action-title"
-              class="text-sm font-semibold text-slate-100 truncate"
+              class="text-[13px] font-bold text-[#F0FFFC] tracking-wide truncate"
             >
               {{ person.name }} · {{ person.role }}
             </h2>
-            <span class="px-1.5 py-0.5 text-[10px] rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">
+            <span class="px-1.5 py-0.2 text-[10px] rounded-[2px] bg-[#0B463D] text-[#6DFCE0] border border-[#2CB59B]/50 shrink-0">
               {{ person.city }}{{ person.county ? ` · ${person.county}` : '' }}
             </span>
           </div>
-          <p class="text-[11px] text-slate-400 mt-0.5 truncate">
+          <p class="text-[11px] text-[#9BD5CA] mt-1 pl-1 truncate">
             {{ person.projectName }} ｜ {{ person.org }}
           </p>
         </div>
@@ -209,23 +209,23 @@ function handleReconnect() {
           type="button"
           aria-label="关闭监理调度窗口"
           data-testid="supervisor-modal-close"
-          class="p-1.5 text-slate-400 hover:text-slate-100 rounded hover:bg-slate-800 cursor-pointer shrink-0"
+          class="p-1.5 text-[#78C7B8] hover:text-[#F0FFFC] rounded hover:bg-[#0B3731] border border-transparent hover:border-[#2AA590]/60 transition-colors cursor-pointer shrink-0"
           @click="emit('close')"
         >
           <X class="w-4 h-4" aria-hidden="true" />
         </button>
       </header>
 
-      <div class="px-5 pt-3 pb-2 border-b border-slate-800/80 bg-[#0A1324] flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-1 p-1 bg-[#070D19] border border-slate-800 rounded">
+      <div class="px-5 pt-3 pb-2 border-b border-[#164C44]/75 bg-[#031715] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1 p-1 bg-[#021210] border border-[#1B5C52]/80 rounded-[4px]">
           <button
             type="button"
             data-testid="modal-mode-call"
             :class="[
-              'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded transition-colors cursor-pointer',
+              'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-[2px] border transition-colors cursor-pointer',
               activeMode === 'call'
-                ? 'bg-sky-600 text-white'
-                : 'text-slate-400 hover:text-slate-200',
+                ? 'bg-[#084A52] border-[#38DDF8]/70 text-[#ECFFFD] font-medium'
+                : 'border-transparent text-[#85BFB4] hover:text-[#E6FAF5]',
             ]"
             @click="activeMode = 'call'"
           >
@@ -236,10 +236,10 @@ function handleReconnect() {
             type="button"
             data-testid="modal-mode-live"
             :class="[
-              'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded transition-colors cursor-pointer',
+              'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-[2px] border transition-colors cursor-pointer',
               activeMode === 'live'
-                ? 'bg-emerald-600 text-white'
-                : 'text-slate-400 hover:text-slate-200',
+                ? 'bg-[#0F6959] border-[#42FAD7]/70 text-[#F0FFFC] font-medium'
+                : 'border-transparent text-[#85BFB4] hover:text-[#E6FAF5]',
             ]"
             @click="activeMode = 'live'"
           >
@@ -250,10 +250,10 @@ function handleReconnect() {
             type="button"
             data-testid="modal-mode-track"
             :class="[
-              'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded transition-colors cursor-pointer',
+              'inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-[2px] border transition-colors cursor-pointer',
               activeMode === 'track'
-                ? 'bg-amber-600 text-white'
-                : 'text-slate-400 hover:text-slate-200',
+                ? 'bg-[#3D2E0B] border-[#F5C74D]/70 text-[#FFE8A3] font-medium'
+                : 'border-transparent text-[#85BFB4] hover:text-[#E6FAF5]',
             ]"
             @click="activeMode = 'track'"
           >
@@ -262,8 +262,8 @@ function handleReconnect() {
           </button>
         </div>
 
-        <div class="text-[11px] text-slate-400 font-mono-num">
-          履职打卡：<span class="text-emerald-400 font-semibold">{{ person.actualCheckIns }}/{{ person.requiredDays }}天</span>
+        <div class="text-[11px] text-[#8AC4B9] font-mono-num">
+          履职打卡：<span class="text-[#45FAD7] font-semibold">{{ person.actualCheckIns }}/{{ person.requiredDays }}天</span>
           （{{ person.rate }}%）
         </div>
       </div>
@@ -274,42 +274,42 @@ function handleReconnect() {
         data-testid="supervisor-call-view"
         class="p-5 flex flex-col gap-3"
       >
-        <div class="relative h-64 rounded-lg border border-slate-700/80 bg-gradient-to-br from-[#071120] via-[#0B1B33] to-[#081326] overflow-hidden flex items-center justify-center">
-          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:18px_18px]" />
+        <div class="relative h-64 rounded-[5px] border border-[#1C6A5D]/85 bg-gradient-to-br from-[#031614] via-[#062722] to-[#031311] overflow-hidden flex items-center justify-center">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#3cf7d2_1px,transparent_1px)] [background-size:18px_18px]" />
 
-          <div class="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded bg-slate-950/80 border border-slate-700/80 text-[11px]">
+          <div class="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded-[3px] bg-[#021210]/90 border border-[#1E7566]/80 text-[11px]">
             <span
               :class="[
                 'w-2 h-2 rounded-full',
-                callEnded ? 'bg-slate-500' : 'bg-emerald-400 animate-pulse',
+                callEnded ? 'bg-[#5B8F85]' : 'bg-[#3CF7B9] animate-pulse',
               ]"
             />
-            <span class="text-slate-200">
+            <span class="text-[#E6FAF5]">
               {{ callEnded ? '通话已结束' : '加密音视频连线中' }}
             </span>
-            <span class="font-mono-num text-sky-300">{{ formattedDuration }}</span>
+            <span class="font-num text-[12px] text-[#5EE7FF]">{{ formattedDuration }}</span>
           </div>
 
           <div class="relative z-10 flex flex-col items-center text-center px-4">
-            <div class="w-16 h-16 rounded-full bg-sky-500/15 border border-sky-400/50 flex items-center justify-center text-xl font-bold text-sky-300 mb-2">
+            <div class="w-16 h-16 rounded-full bg-[#094137]/80 border border-[#42FAD7]/65 shadow-[0_0_18px_rgba(66,250,215,0.25)] flex items-center justify-center text-xl font-bold text-[#6DFCE0] mb-2">
               {{ person.name.slice(0, 1) }}
             </div>
-            <div class="text-sm font-semibold text-slate-100">
+            <div class="text-sm font-semibold text-[#F0FFFC]">
               {{ person.name }}（{{ person.role }}）
             </div>
-            <div class="text-xs text-slate-400 mt-1">
+            <div class="text-xs text-[#8AC4B9] mt-1">
               {{ callEnded ? '本次现场监理调度视频通话已挂断，通话时长 ' + formattedDuration : '正在同步施工现场旁站画面与语音对讲…' }}
             </div>
           </div>
 
-          <div class="absolute bottom-3 right-3 w-36 h-20 rounded border border-slate-700 bg-[#08101E]/90 p-2 flex flex-col justify-between text-[10px]">
-            <div class="flex items-center justify-between text-slate-300">
+          <div class="absolute bottom-3 right-3 w-36 h-20 rounded-[4px] border border-[#1E7566]/85 bg-[#031513]/95 p-2 flex flex-col justify-between text-[10px]">
+            <div class="flex items-center justify-between text-[#CBEFE6]">
               <span>指挥端画面</span>
-              <span :class="isCameraOff ? 'text-rose-400' : 'text-emerald-400'">
+              <span :class="isCameraOff ? 'text-rose-400' : 'text-[#45FAD7]'">
                 {{ isCameraOff ? '已关闭' : '正常' }}
               </span>
             </div>
-            <div class="text-slate-400 truncate">
+            <div class="text-[#7FB9AE] truncate">
               {{ isMuted ? '麦克风已静音' : '语音通道开启' }}
             </div>
           </div>
@@ -320,21 +320,21 @@ function handleReconnect() {
             <button
               type="button"
               :disabled="callEnded"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-700 bg-[#091222] text-xs text-slate-200 hover:border-sky-500/60 disabled:opacity-40 cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-[#1E6E61] bg-[#041A18] text-xs text-[#DFFCF6] hover:border-[#42FAD7] disabled:opacity-40 cursor-pointer"
               @click="isMuted = !isMuted"
             >
-              <MicOff v-if="isMuted" class="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-              <Mic v-else class="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+              <MicOff v-if="isMuted" class="w-3.5 h-3.5 text-[#FFD166]" aria-hidden="true" />
+              <Mic v-else class="w-3.5 h-3.5 text-[#45FAD7]" aria-hidden="true" />
               <span>{{ isMuted ? '取消静音' : '静音麦克风' }}</span>
             </button>
             <button
               type="button"
               :disabled="callEnded"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-700 bg-[#091222] text-xs text-slate-200 hover:border-sky-500/60 disabled:opacity-40 cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] border border-[#1E6E61] bg-[#041A18] text-xs text-[#DFFCF6] hover:border-[#42FAD7] disabled:opacity-40 cursor-pointer"
               @click="isCameraOff = !isCameraOff"
             >
-              <VideoOff v-if="isCameraOff" class="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-              <Video v-else class="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />
+              <VideoOff v-if="isCameraOff" class="w-3.5 h-3.5 text-[#FFD166]" aria-hidden="true" />
+              <Video v-else class="w-3.5 h-3.5 text-[#5EE7FF]" aria-hidden="true" />
               <span>{{ isCameraOff ? '开启摄像头' : '关闭摄像头' }}</span>
             </button>
           </div>
@@ -343,7 +343,7 @@ function handleReconnect() {
             <button
               v-if="callEnded"
               type="button"
-              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] sci-action-btn text-xs font-medium cursor-pointer"
               @click="handleReconnect"
             >
               <Video class="w-3.5 h-3.5" aria-hidden="true" />
@@ -353,7 +353,7 @@ function handleReconnect() {
               v-else
               type="button"
               data-testid="supervisor-hangup-btn"
-              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-rose-600 hover:bg-rose-500 text-xs font-medium text-white cursor-pointer"
+              class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] bg-rose-700/90 hover:bg-rose-600 border border-rose-400/60 text-xs font-medium text-white cursor-pointer"
               @click="handleHangup"
             >
               <PhoneOff class="w-3.5 h-3.5" aria-hidden="true" />
@@ -376,17 +376,17 @@ function handleReconnect() {
               :key="rec.deviceCode || rec.name"
               type="button"
               :class="[
-                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-[11px] border transition-colors cursor-pointer',
+                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] border transition-colors cursor-pointer',
                 selectedRecorderIdx === idx
-                  ? 'bg-emerald-600/20 border-emerald-500 text-emerald-200'
-                  : 'bg-[#091222] border-slate-800 text-slate-400 hover:text-slate-200',
+                  ? 'bg-[#0C4F43]/85 border-[#42FAD7]/70 text-[#E6FAF5]'
+                  : 'bg-[#041A18] border-[#195E53] text-[#85BFB4] hover:text-[#E6FAF5]',
               ]"
               @click="selectedRecorderIdx = idx"
             >
               <span
                 :class="[
                   'w-1.5 h-1.5 rounded-full',
-                  rec.online ? 'bg-emerald-400' : 'bg-slate-500',
+                  rec.online ? 'bg-[#3CF7B9]' : 'bg-[#5B8F85]',
                 ]"
               />
               <span>{{ rec.name }}</span>
@@ -396,7 +396,7 @@ function handleReconnect() {
           <button
             type="button"
             data-testid="supervisor-capture-btn"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white cursor-pointer"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] text-xs font-semibold text-[#021412] bg-gradient-to-r from-[#2EE6B8] to-[#52FFE1] hover:brightness-110 cursor-pointer"
             @click="handleCaptureSnapshot"
           >
             <Camera class="w-3.5 h-3.5" aria-hidden="true" />
@@ -406,32 +406,32 @@ function handleReconnect() {
 
         <div
           v-if="activeRecorder"
-          class="relative h-56 rounded-lg border border-slate-700/80 bg-[#060E1B] overflow-hidden flex flex-col justify-between p-3.5"
+          class="relative h-56 rounded-[5px] border border-[#1C6A5D]/85 bg-[#031513] overflow-hidden flex flex-col justify-between p-3.5"
         >
-          <div class="absolute inset-0 opacity-25 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] [background-size:28px_28px]" />
+          <div class="absolute inset-0 opacity-25 bg-[linear-gradient(to_right,#155248_1px,transparent_1px),linear-gradient(to_bottom,#155248_1px,transparent_1px)] [background-size:28px_28px]" />
           <div class="relative z-10 flex items-center justify-between text-[11px]">
-            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-950/85 border border-slate-700 text-slate-200">
+            <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] bg-[#021210]/90 border border-[#1E7566]/80 text-[#E6FAF5]">
               <Radio
-                :class="['w-3.5 h-3.5', activeRecorder.online ? 'text-emerald-400 animate-pulse' : 'text-slate-500']"
+                :class="['w-3.5 h-3.5', activeRecorder.online ? 'text-[#3CF7B9] animate-pulse' : 'text-[#5B8F85]']"
                 aria-hidden="true"
               />
               <span>{{ activeRecorder.online ? 'LIVE 实时视频流 · 1080P 25fps' : '设备当前离线 · 显示最近回传帧' }}</span>
             </div>
-            <span class="font-mono-num text-slate-300 bg-slate-950/80 px-2 py-0.5 rounded border border-slate-800">
+            <span class="font-mono-num text-[#66E5FF] bg-[#021210]/90 px-2 py-0.5 rounded-[3px] border border-[#195E53]">
               {{ activeRecorder.deviceCode }}
             </span>
           </div>
 
           <div class="relative z-10 text-center my-auto">
-            <div class="text-sm font-semibold text-slate-100">
+            <div class="text-sm font-semibold text-[#F0FFFC]">
               {{ activeRecorder.name }}
             </div>
-            <div class="text-xs text-slate-400 mt-1">
+            <div class="text-xs text-[#8AC4B9] mt-1">
               责任监理：{{ person.name }} ｜ 所在区域：{{ activeRecorder.township }}
             </div>
           </div>
 
-          <div class="relative z-10 flex items-center justify-between text-[10px] text-slate-400 font-mono-num">
+          <div class="relative z-10 flex items-center justify-between text-[10px] text-[#7FB9AE] font-mono-num">
             <span>
               坐标：{{ Number(activeRecorder.coords?.[0] ?? 125.32).toFixed(4) }}°E,
               {{ Number(activeRecorder.coords?.[1] ?? 43.88).toFixed(4) }}°N
@@ -440,14 +440,14 @@ function handleReconnect() {
           </div>
         </div>
 
-        <div class="bg-[#091222] border border-slate-800 rounded p-2.5">
+        <div class="bg-[#041A18]/90 border border-[#185B50]/80 rounded-[4px] p-2.5">
           <div class="flex items-center justify-between text-[11px] mb-1.5">
-            <span class="text-slate-300 font-medium">实时视频抓拍留档记录</span>
-            <span class="text-slate-400 font-mono-num">已留档 {{ snapshots.length }} 张</span>
+            <span class="text-[#D6FFF7] font-medium">实时视频抓拍留档记录</span>
+            <span class="text-[#8AC4B9] font-mono-num">已留档 {{ snapshots.length }} 张</span>
           </div>
           <div
             v-if="snapshots.length === 0"
-            class="text-[11px] text-slate-500 py-1"
+            class="text-[11px] text-[#6CA398] py-1"
           >
             点击右上角“抓拍留档”可保存当前实时监控画面至监理旁站台账。
           </div>
@@ -458,12 +458,12 @@ function handleReconnect() {
             <div
               v-for="shot in snapshots"
               :key="shot.id"
-              class="flex items-center justify-between text-[11px] px-2 py-1 rounded bg-[#0C172C] border border-slate-800/80"
+              class="flex items-center justify-between text-[11px] px-2 py-1 rounded-[3px] bg-[#062420] border border-[#1B6458]/80"
             >
-              <span class="text-slate-200 truncate">
+              <span class="text-[#E6FAF5] truncate">
                 {{ shot.device }}（{{ shot.township }}）
               </span>
-              <span class="font-mono-num text-emerald-400 shrink-0 ml-2">
+              <span class="font-mono-num text-[#45FAD7] shrink-0 ml-2">
                 {{ shot.time }} 已归档
               </span>
             </div>
@@ -478,7 +478,7 @@ function handleReconnect() {
         class="p-5 flex flex-col gap-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1 p-0.5 bg-[#08101E] border border-slate-800 rounded">
+          <div class="flex items-center gap-1 p-0.5 bg-[#031614] border border-[#1B5C52]/80 rounded-[4px]">
             <button
               v-for="tab in [
                 { key: 'today', label: '今日轨迹' },
@@ -489,10 +489,10 @@ function handleReconnect() {
               type="button"
               :data-testid="`track-range-${tab.key}`"
               :class="[
-                'px-2.5 py-1 text-[11px] rounded cursor-pointer transition-colors',
+                'px-2.5 py-1 text-[11px] rounded-[2px] border cursor-pointer transition-colors',
                 trackRange === tab.key
-                  ? 'bg-amber-600 text-white'
-                  : 'text-slate-400 hover:text-slate-200',
+                  ? 'bg-[#3D2E0B] border-[#F5C74D]/70 text-[#FFE8A3] font-medium'
+                  : 'border-transparent text-[#85BFB4] hover:text-[#E6FAF5]',
               ]"
               @click="trackRange = tab.key"
             >
@@ -501,36 +501,36 @@ function handleReconnect() {
           </div>
 
           <div class="flex items-center gap-3 text-[11px] font-mono-num">
-            <span class="text-slate-300">
-              巡检里程：<strong class="text-amber-400">{{ trackData.totalDistanceKm }} km</strong>
+            <span class="text-[#CBEFE6]">
+              巡检里程：<strong class="text-[#FFD166]">{{ trackData.totalDistanceKm }} km</strong>
             </span>
-            <span class="text-slate-300">
-              打卡点位：<strong class="text-sky-400">{{ trackData.waypoints.length }} 处</strong>
+            <span class="text-[#CBEFE6]">
+              打卡点位：<strong class="text-[#45FAD7]">{{ trackData.waypoints.length }} 处</strong>
             </span>
-            <span class="text-slate-400">
+            <span class="text-[#7FB9AE]">
               时段：{{ trackData.startTime }} ~ {{ trackData.endTime }}
             </span>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div class="md:col-span-6 rounded-lg border border-slate-800 bg-[#081121] p-2.5 flex flex-col">
-            <div class="text-[11px] text-slate-300 font-medium mb-1.5 flex items-center justify-between">
+          <div class="md:col-span-6 rounded-[4px] border border-[#195E53]/80 bg-[#041A18]/90 p-2.5 flex flex-col">
+            <div class="text-[11px] text-[#D6FFF7] font-medium mb-1.5 flex items-center justify-between">
               <span>空间巡检轨迹示意图</span>
               <span
                 v-if="activeWaypoint"
-                class="text-[10px] text-amber-300 truncate max-w-[180px]"
+                class="text-[10px] text-[#FFD166] truncate max-w-[180px]"
               >
                 当前：#{{ activeWaypoint.seq }} {{ activeWaypoint.label }}
               </span>
             </div>
             <svg
               viewBox="0 0 380 210"
-              class="w-full h-48 rounded bg-[#060C18] border border-slate-800/80"
+              class="w-full h-48 rounded-[3px] bg-[#031311] border border-[#154D44]/85"
               role="img"
               aria-label="监理人员巡检轨迹图"
             >
-              <g stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3">
+              <g stroke="#144A41" stroke-width="1" stroke-dasharray="3 3">
                 <line x1="20" y1="55" x2="360" y2="55" />
                 <line x1="20" y1="105" x2="360" y2="105" />
                 <line x1="20" y1="155" x2="360" y2="155" />
@@ -542,7 +542,7 @@ function handleReconnect() {
                 v-if="svgPolylinePoints"
                 :points="svgPolylinePoints"
                 fill="none"
-                stroke="#f59e0b"
+                stroke="#42FAD7"
                 stroke-width="2.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -557,15 +557,15 @@ function handleReconnect() {
                   :cx="pt.x"
                   :cy="pt.y"
                   :r="selectedWaypointIdx === pt.idx ? 10 : 7.5"
-                  :fill="selectedWaypointIdx === pt.idx ? '#f59e0b' : '#0ea5e9'"
-                  stroke="#081121"
+                  :fill="selectedWaypointIdx === pt.idx ? '#F5C74D' : '#18C79F'"
+                  stroke="#031311"
                   stroke-width="2"
                 />
                 <text
                   :x="pt.x"
                   :y="pt.y + 3.5"
                   text-anchor="middle"
-                  fill="#ffffff"
+                  :fill="selectedWaypointIdx === pt.idx ? '#031311' : '#ffffff'"
                   font-size="9"
                   font-weight="700"
                 >
@@ -575,8 +575,8 @@ function handleReconnect() {
             </svg>
           </div>
 
-          <div class="md:col-span-6 rounded-lg border border-slate-800 bg-[#081121] p-2.5 flex flex-col">
-            <div class="text-[11px] text-slate-300 font-medium mb-1.5">
+          <div class="md:col-span-6 rounded-[4px] border border-[#195E53]/80 bg-[#041A18]/90 p-2.5 flex flex-col">
+            <div class="text-[11px] text-[#D6FFF7] font-medium mb-1.5">
               巡检打卡节点明细
             </div>
             <div class="flex flex-col gap-1.5 max-h-48 overflow-y-auto panel-scroll pr-1">
@@ -585,24 +585,24 @@ function handleReconnect() {
                 :key="pt.id"
                 type="button"
                 :class="[
-                  'w-full text-left px-2.5 py-1.5 rounded border transition-colors cursor-pointer',
+                  'w-full text-left px-2.5 py-1.5 rounded-[3px] border transition-colors cursor-pointer',
                   selectedWaypointIdx === pt.idx
-                    ? 'bg-amber-500/15 border-amber-500/50'
-                    : 'bg-[#0B1528] border-slate-800/80 hover:border-slate-700',
+                    ? 'bg-[#2E240B]/70 border-[#F5C74D]/65'
+                    : 'bg-[#031614] border-[#164E45]/80 hover:border-[#2AA590]/80',
                 ]"
                 @click="selectedWaypointIdx = pt.idx"
               >
                 <div class="flex items-center justify-between gap-2 text-[11px]">
-                  <span class="font-medium text-slate-100 truncate">
+                  <span class="font-medium text-[#E6FAF5] truncate">
                     #{{ pt.seq }} {{ pt.label }}
                   </span>
-                  <span class="font-mono-num text-amber-300 shrink-0">
+                  <span class="font-mono-num text-[#FFD166] shrink-0">
                     {{ pt.timeLabel }}
                   </span>
                 </div>
-                <div class="flex items-center justify-between gap-2 text-[10px] text-slate-400 mt-0.5">
+                <div class="flex items-center justify-between gap-2 text-[10px] text-[#8AC4B9] mt-0.5">
                   <span class="truncate">{{ pt.action }}</span>
-                  <span class="inline-flex items-center gap-0.5 text-sky-400 shrink-0">
+                  <span class="inline-flex items-center gap-0.5 text-[#45FAD7] shrink-0">
                     <MapPin class="w-2.5 h-2.5" aria-hidden="true" />
                     {{ pt.status }}
                   </span>

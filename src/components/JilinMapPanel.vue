@@ -32,8 +32,8 @@ let chartInstance = null;
 let chartResizeObserver = null;
 const registeredMaps = new Set();
 
-const showSafetyPoints = ref(true);
-const showRecorderPoints = ref(true);
+const showSafetyPoints = ref(false);
+const showRecorderPoints = ref(false);
 const showTownships = ref(true);
 const showRectifyPoints = ref(true);
 
@@ -44,14 +44,25 @@ const summary = computed(() => {
   const totalAreaMu = props.projects.reduce((s, p) => s + p.areaMu, 0);
   const totalInvestmentYi =
     props.projects.reduce((s, p) => s + p.totalInvestment, 0) / 10000;
-  const inProgressCount = props.projects.filter((p) => p.status === '施工中').length;
   return {
     totalCount,
     totalAreaMu: Math.round(totalAreaMu * 10) / 10,
     totalInvestmentYi: Math.round(totalInvestmentYi * 100) / 100,
-    inProgressCount,
   };
 });
+
+// 与视觉稿配色一致的吉林省9地市默认绿青阶梯填充色
+const CITY_FILL_MAP = {
+  长春市: '#3FD39A',
+  吉林市: '#296564',
+  松原市: '#276060',
+  白城市: '#388D86',
+  四平市: '#3C9B92',
+  辽源市: '#2E746F',
+  通化市: '#368780',
+  白山市: '#34837C',
+  延边朝鲜族自治州: '#378D85',
+};
 
 function ensureMapRegistered() {
   if (!registeredMaps.has('jilin')) {
@@ -101,9 +112,17 @@ function renderMap() {
       areaMu: c.areaMu,
       inProgressCount: c.inProgressCount,
       pendingRectifyCount: c.pendingRectifyCount,
+      itemStyle: {
+        areaColor: CITY_FILL_MAP[c.name] ?? '#358982',
+      },
     }));
   } else if (isCity && props.selectedCity) {
-    mapData = calcMapCountyStats(props.projects, props.selectedCity);
+    mapData = calcMapCountyStats(props.projects, props.selectedCity).map((c, idx) => ({
+      ...c,
+      itemStyle: {
+        areaColor: c.value > 0 ? '#3CD098' : idx % 2 === 0 ? '#2D726C' : '#255D5B',
+      },
+    }));
   } else if (isCounty && props.selectedCounty) {
     mapData = [
       {
@@ -112,33 +131,37 @@ function renderMap() {
         totalInvestment: summary.value.totalInvestmentYi * 10000,
         areaMu: summary.value.totalAreaMu,
         pendingRectifyCount: overlay.value.rectificationPoints.length,
+        itemStyle: {
+          areaColor: '#369489',
+        },
       },
     ];
   }
 
-  const maxProjects = Math.max(1, ...mapData.map((m) => m.value ?? 0));
-
-  const projectScatter = props.projects.map((p) => ({
-    name: p.name,
-    value: [...p.coords, p.totalInvestment],
-    kind: 'project',
-    projectId: p.id,
-    city: p.city,
-    county: p.county,
-    status: p.status,
-    areaMu: p.areaMu,
-    progressPercent: p.progressPercent,
-    itemStyle: {
-      color:
-        p.status === '施工中'
-          ? '#38BDF8'
-          : p.status === '待验收'
-            ? '#F59E0B'
-            : '#10B981',
-      borderColor: '#08101E',
-      borderWidth: 1.5,
-    },
-  }));
+  const projectScatter =
+    !isProvince || showSafetyPoints.value || showRecorderPoints.value
+      ? props.projects.map((p) => ({
+          name: p.name,
+          value: [...p.coords, p.totalInvestment],
+          kind: 'project',
+          projectId: p.id,
+          city: p.city,
+          county: p.county,
+          status: p.status,
+          areaMu: p.areaMu,
+          progressPercent: p.progressPercent,
+          itemStyle: {
+            color:
+              p.status === '施工中'
+                ? '#39F8D3'
+                : p.status === '待验收'
+                  ? '#FBBF24'
+                  : '#2DD4BF',
+            borderColor: '#031513',
+            borderWidth: 1.5,
+          },
+        }))
+      : [];
 
   const safetyScatter = showSafetyPoints.value
     ? overlay.value.safetyPoints.map((sp) => ({
@@ -150,8 +173,8 @@ function renderMap() {
         detail: sp.detail,
         projectName: sp.projectName,
         itemStyle: {
-          color: sp.status === '待整改' ? '#F43F5E' : '#FBBF24',
-          borderColor: '#08101E',
+          color: sp.status === '待整改' ? '#FB7185' : '#FBBF24',
+          borderColor: '#031513',
           borderWidth: 1.2,
         },
       }))
@@ -167,8 +190,8 @@ function renderMap() {
         deviceCode: rp.deviceCode,
         projectName: rp.projectName,
         itemStyle: {
-          color: rp.online ? '#2DD4BF' : '#64748B',
-          borderColor: '#08101E',
+          color: rp.online ? '#43FFE1' : '#64748B',
+          borderColor: '#031513',
           borderWidth: 1.2,
         },
       }))
@@ -184,8 +207,8 @@ function renderMap() {
           areaMu: tw.areaMu,
           progressPercent: tw.progressPercent,
           itemStyle: {
-            color: '#A78BFA',
-            borderColor: '#08101E',
+            color: '#67E8F9',
+            borderColor: '#031513',
             borderWidth: 1.5,
           },
         }))
@@ -221,7 +244,7 @@ function renderMap() {
       type: 'scatter',
       coordinateSystem: 'geo',
       symbol: 'circle',
-      symbolSize: isProvince ? 10 : 12,
+      symbolSize: isProvince ? 9 : 12,
       data: projectScatter,
       zlevel: 2,
     },
@@ -256,10 +279,10 @@ function renderMap() {
         show: true,
         formatter: '{b}',
         position: 'top',
-        color: '#E2E8F0',
+        color: '#E6FAF5',
         fontSize: 10,
-        backgroundColor: 'rgba(8, 16, 30, 0.78)',
-        padding: [2, 4],
+        backgroundColor: 'rgba(3, 22, 20, 0.84)',
+        padding: [2, 5],
         borderRadius: 3,
       },
       data: townshipScatter,
@@ -288,10 +311,14 @@ function renderMap() {
     backgroundColor: 'transparent',
     tooltip: {
       trigger: 'item',
-      backgroundColor: 'rgba(11, 20, 38, 0.96)',
-      borderColor: '#334155',
+      backgroundColor: 'rgba(3, 22, 20, 0.96)',
+      borderColor: '#25917E',
       borderWidth: 1,
-      textStyle: { color: '#F1F5F9', fontSize: 12 },
+      textStyle: {
+        color: '#E6FAF5',
+        fontSize: 12,
+        fontFamily: 'Noto Sans SC, sans-serif',
+      },
       formatter: (params) => {
         const d = params.data;
         if (!d) return params.name ?? '';
@@ -299,80 +326,83 @@ function renderMap() {
         if (d.kind === 'project') {
           const valArr = Array.isArray(d.value) ? d.value : [0, 0, 0];
           return [
-            `<div style="font-weight:600;color:#F8FAFC;margin-bottom:3px">${params.name}</div>`,
-            `<div style="color:#94A3B8">所属区县：${d.county} · 状态：<span style="color:#38BDF8">${d.status}</span></div>`,
-            `<div style="color:#CBD5E1">总投资：<b>${valArr[2]}</b> 万元 · 规模：<b>${d.areaMu}</b> 万亩</div>`,
-            `<div style="color:#94A3B8">施工进度：${d.progressPercent}%</div>`,
+            `<div style="font-weight:600;color:#F0FFFC;margin-bottom:3px">${params.name}</div>`,
+            `<div style="color:#8ACBC0">所属区县：${d.county} · 状态：<span style="color:#39F8D3">${d.status}</span></div>`,
+            `<div style="color:#CBECE6">总投资：<b>${valArr[2]}</b> 万元 · 规模：<b>${d.areaMu}</b> 万亩</div>`,
+            `<div style="color:#8ACBC0">施工进度：${d.progressPercent}%</div>`,
           ].join('');
         }
         if (d.kind === 'safety') {
           return [
             `<div style="font-weight:600;color:#FBBF24;margin-bottom:3px">安全措施点位 · ${params.name}</div>`,
-            `<div style="color:#CBD5E1">乡镇：${d.township} · 状态：<span style="color:${d.status === '待整改' ? '#F43F5E' : '#10B981'}">${d.status}</span></div>`,
-            `<div style="color:#94A3B8">${d.detail}</div>`,
+            `<div style="color:#CBECE6">乡镇：${d.township} · 状态：<span style="color:${d.status === '待整改' ? '#FB7185' : '#34D399'}">${d.status}</span></div>`,
+            `<div style="color:#8ACBC0">${d.detail}</div>`,
           ].join('');
         }
         if (d.kind === 'recorder') {
           return [
-            `<div style="font-weight:600;color:#2DD4BF;margin-bottom:3px">记录仪点位 · ${params.name}</div>`,
-            `<div style="color:#CBD5E1">设备编码：${d.deviceCode} · 状态：${d.online ? '在线回传' : '离线'}</div>`,
-            `<div style="color:#94A3B8">所属乡镇：${d.township}</div>`,
+            `<div style="font-weight:600;color:#43FFE1;margin-bottom:3px">记录仪点位 · ${params.name}</div>`,
+            `<div style="color:#CBECE6">设备编码：${d.deviceCode} · 状态：${d.online ? '在线回传' : '离线'}</div>`,
+            `<div style="color:#8ACBC0">所属乡镇：${d.township}</div>`,
           ].join('');
         }
         if (d.kind === 'township') {
           return [
-            `<div style="font-weight:600;color:#A78BFA;margin-bottom:3px">${d.county} · ${params.name}</div>`,
-            `<div style="color:#CBD5E1">建设规模：<b>${d.areaMu}</b> 万亩 · 进度：<b>${d.progressPercent}%</b></div>`,
+            `<div style="font-weight:600;color:#67E8F9;margin-bottom:3px">${d.county} · ${params.name}</div>`,
+            `<div style="color:#CBECE6">建设规模：<b>${d.areaMu}</b> 万亩 · 进度：<b>${d.progressPercent}%</b></div>`,
           ].join('');
         }
         if (d.kind === 'rectify') {
           return [
             `<div style="font-weight:600;color:#FB7185;margin-bottom:3px">待整改提示 · ${d.source}</div>`,
-            `<div style="color:#F8FAFC">${params.name}</div>`,
-            `<div style="color:#CBD5E1">${d.detail}</div>`,
+            `<div style="color:#F0FFFC">${params.name}</div>`,
+            `<div style="color:#CBECE6">${d.detail}</div>`,
           ].join('');
         }
 
         return [
-          `<div style="font-weight:600;color:#F8FAFC;margin-bottom:3px">${params.name}</div>`,
-          `<div style="color:#CBD5E1">项目数量：<b>${d.value ?? 0}</b> 个</div>`,
-          `<div style="color:#CBD5E1">总投资：<b>${d.totalInvestment ?? 0}</b> 万元 · <b>${d.areaMu ?? 0}</b> 万亩</div>`,
+          `<div style="font-weight:600;color:#F0FFFC;margin-bottom:3px">${params.name}</div>`,
+          `<div style="color:#CBECE6">项目数量：<b>${d.value ?? 0}</b> 个</div>`,
+          `<div style="color:#CBECE6">总投资：<b>${d.totalInvestment ?? 0}</b> 万元 · <b>${d.areaMu ?? 0}</b> 万亩</div>`,
           d.pendingRectifyCount > 0
             ? `<div style="color:#FB7185;margin-top:2px">待整改提醒：${d.pendingRectifyCount} 项</div>`
-            : `<div style="color:#64748B;font-size:11px;margin-top:2px">${isProvince ? '点击下钻至地市二级' : isCity ? '点击进入县级三级地图' : '县域内详细点位视图'}</div>`,
+            : `<div style="color:#78B3A9;font-size:11px;margin-top:2px">${isProvince ? '点击下钻至地市二级' : isCity ? '点击进入县级三级地图' : '县域内详细点位视图'}</div>`,
         ].join('');
-      },
-    },
-    visualMap: {
-      show: false,
-      min: 0,
-      max: maxProjects,
-      inRange: {
-        color: ['#11223E', '#163963', '#1D568E', '#0284C7'],
       },
     },
     geo: {
       map: mapName,
       roam: true,
-      layoutCenter: ['50%', '50%'],
-      layoutSize: isCounty ? '88%' : '94%',
+      layoutCenter: ['50%', '48%'],
+      layoutSize: isCounty ? '82%' : '90%',
+      regions: mapData.map((item) => ({
+        name: item.name,
+        itemStyle: item.itemStyle,
+      })),
       label: {
         show: true,
-        color: '#CBD5E1',
-        fontSize: isCounty ? 12 : 10,
+        color: '#F2FFFC',
+        fontSize: isCounty ? 12 : 11,
+        fontFamily: 'Noto Sans SC, sans-serif',
+        textShadowColor: 'rgba(2, 16, 14, 0.92)',
+        textShadowBlur: 4,
       },
       emphasis: {
         label: { show: true, color: '#FFFFFF', fontWeight: 600 },
         itemStyle: {
-          areaColor: '#0369A1',
-          borderColor: '#38BDF8',
-          borderWidth: 1.5,
+          areaColor: '#43E6AA',
+          borderColor: '#92FFEB',
+          borderWidth: 1.6,
         },
       },
       itemStyle: {
-        areaColor: '#132440',
-        borderColor: '#2B4C7E',
-        borderWidth: isCounty ? 1.5 : 1,
+        areaColor: '#34837C',
+        borderColor: '#76FBE1',
+        borderWidth: isCounty ? 1.5 : 1.1,
+        shadowColor: '#114A43',
+        shadowOffsetX: -3,
+        shadowOffsetY: 9,
+        shadowBlur: 2,
       },
     },
     series,
@@ -449,28 +479,45 @@ onBeforeUnmount(() => {
 <template>
   <section
     data-testid="jilin-map-panel"
-    class="flex flex-col flex-1 min-h-[380px] bg-[#0E182B] border border-slate-800/90 rounded-lg overflow-hidden"
+    class="relative flex flex-col flex-1 min-h-[380px] overflow-hidden"
   >
-    <!-- Breadcrumb & Layer Toggles -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-slate-800/60 bg-[#0C1628] text-[11px] shrink-0">
-      <div class="flex items-center gap-1 text-slate-300">
+    <!-- 中心轨道光环底图（视觉稿同款双层圆环光晕） -->
+    <div
+      class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden"
+      aria-hidden="true"
+    >
+      <div class="relative w-[640px] max-w-[94%] aspect-[582/432] flex items-center justify-center">
+        <div
+          class="absolute inset-[14%] rounded-full bg-radial from-[#15695C]/34 via-[#0B3C35]/16 to-transparent blur-xl"
+        />
+        <img
+          src="/assets/aistudio/_____0469e397.png"
+          alt=""
+          class="w-full h-full object-contain opacity-80 select-none"
+        />
+      </div>
+    </div>
+
+    <!-- 下钻面包屑与图层开关（仅在二级/三级或悬浮时展示，保持一级大屏居中视觉纯净） -->
+    <div
+      v-if="activeLevel >= 2"
+      class="relative z-10 flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-[#031715]/90 border border-[#1E6E62]/80 shadow-[0_6px_20px_rgba(0,0,0,0.55)] rounded-[4px] mx-auto mt-1 text-[11px] shrink-0 backdrop-blur-sm"
+    >
+      <div class="flex items-center gap-1 text-[#A7DDD3]">
         <button
           type="button"
-          :class="[
-            'hover:text-sky-300 transition-colors cursor-pointer',
-            activeLevel === 1 ? 'font-semibold text-sky-400' : 'text-slate-400',
-          ]"
+          class="hover:text-[#5FFCE0] transition-colors cursor-pointer"
           @click="emit('go-level', 1)"
         >
           吉林省（一级）
         </button>
         <template v-if="activeLevel >= 2 && selectedCity">
-          <ChevronRight class="w-3 h-3 text-slate-500" aria-hidden="true" />
+          <ChevronRight class="w-3 h-3 text-[#4CC9B2]" aria-hidden="true" />
           <button
             type="button"
             :class="[
-              'hover:text-sky-300 transition-colors cursor-pointer',
-              activeLevel === 2 ? 'font-semibold text-sky-400' : 'text-slate-400',
+              'hover:text-[#5FFCE0] transition-colors cursor-pointer',
+              activeLevel === 2 ? 'font-semibold text-[#5FFCE0]' : 'text-[#A7DDD3]',
             ]"
             @click="emit('go-level', 2)"
           >
@@ -478,70 +525,68 @@ onBeforeUnmount(() => {
           </button>
         </template>
         <template v-if="activeLevel === 3 && selectedCounty">
-          <ChevronRight class="w-3 h-3 text-slate-500" aria-hidden="true" />
-          <span class="font-semibold text-emerald-400">
+          <ChevronRight class="w-3 h-3 text-[#4CC9B2]" aria-hidden="true" />
+          <span class="font-semibold text-[#7BFFDF]">
             {{ selectedCounty }}（三级县域）
           </span>
         </template>
       </div>
 
-      <!-- 图层打点开关 -->
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
         <button
           type="button"
           :class="[
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] transition-colors cursor-pointer',
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border text-[10px] transition-colors cursor-pointer',
             showSafetyPoints
-              ? 'bg-amber-950/60 border-amber-600/60 text-amber-300'
-              : 'bg-slate-900 border-slate-700 text-slate-500',
+              ? 'bg-[#2C240B]/85 border-[#F5C74D]/65 text-[#FFE596]'
+              : 'bg-[#041816] border-[#1F6157] text-[#7DAFA6]',
           ]"
           @click="showSafetyPoints = !showSafetyPoints"
         >
-          <span class="w-2 h-2 rounded-full bg-amber-400" aria-hidden="true" />
-          <span>安全措施点位 ({{ overlay.counts.safetyTotal }})</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-[#F5C74D]" aria-hidden="true" />
+          <span>安全措施 ({{ overlay.counts.safetyTotal }})</span>
         </button>
 
         <button
           type="button"
           :class="[
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] transition-colors cursor-pointer',
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border text-[10px] transition-colors cursor-pointer',
             showRecorderPoints
-              ? 'bg-teal-950/60 border-teal-600/60 text-teal-300'
-              : 'bg-slate-900 border-slate-700 text-slate-500',
+              ? 'bg-[#093E36]/85 border-[#38F7D2]/65 text-[#9BFCEB]'
+              : 'bg-[#041816] border-[#1F6157] text-[#7DAFA6]',
           ]"
           @click="showRecorderPoints = !showRecorderPoints"
         >
-          <span class="w-2 h-2 rounded-sm bg-teal-400" aria-hidden="true" />
-          <span>记录仪在线 ({{ overlay.counts.onlineRecorderCount }})</span>
+          <span class="w-1.5 h-1.5 rounded-sm bg-[#38F7D2]" aria-hidden="true" />
+          <span>记录仪 ({{ overlay.counts.onlineRecorderCount }})</span>
         </button>
 
         <button
-          v-if="activeLevel >= 2"
           type="button"
           :class="[
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] transition-colors cursor-pointer',
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border text-[10px] transition-colors cursor-pointer',
             showTownships
-              ? 'bg-violet-950/60 border-violet-600/60 text-violet-300'
-              : 'bg-slate-900 border-slate-700 text-slate-500',
+              ? 'bg-[#083A44]/85 border-[#5EE7FF]/65 text-[#BCEFFF]'
+              : 'bg-[#041816] border-[#1F6157] text-[#7DAFA6]',
           ]"
           @click="showTownships = !showTownships"
         >
-          <span class="w-2 h-2 rounded-full bg-violet-400" aria-hidden="true" />
+          <span class="w-1.5 h-1.5 rounded-full bg-[#5EE7FF]" aria-hidden="true" />
           <span>乡镇 ({{ overlay.counts.townshipTotal }})</span>
         </button>
 
         <button
-          v-if="activeLevel >= 2 && overlay.counts.rectificationTotal > 0"
+          v-if="overlay.counts.rectificationTotal > 0"
           type="button"
           :class="[
-            'inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[10px] transition-colors cursor-pointer',
+            'inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border text-[10px] transition-colors cursor-pointer',
             showRectifyPoints
-              ? 'bg-rose-950/70 border-rose-500/70 text-rose-300'
-              : 'bg-slate-900 border-slate-700 text-slate-500',
+              ? 'bg-[#361119]/85 border-rose-400/70 text-rose-200'
+              : 'bg-[#041816] border-[#1F6157] text-[#7DAFA6]',
           ]"
           @click="showRectifyPoints = !showRectifyPoints"
         >
-          <span class="w-2 h-2 rounded-full bg-rose-500" aria-hidden="true" />
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-400" aria-hidden="true" />
           <span>待整改 ({{ overlay.counts.rectificationTotal }})</span>
         </button>
       </div>
@@ -551,18 +596,18 @@ onBeforeUnmount(() => {
     <div
       v-if="activeLevel >= 2 && overlay.rectificationPoints.length > 0"
       data-testid="map-rectify-alert"
-      class="flex items-center justify-between gap-2 px-3.5 py-1.5 bg-rose-950/65 border-b border-rose-600/50 text-[11px] text-rose-200 shrink-0"
+      class="relative z-10 flex items-center justify-between gap-2 px-3 py-1 bg-[#2A0E14]/90 border border-rose-400/55 rounded-[4px] mx-auto mt-1 text-[11px] text-rose-200 shrink-0 backdrop-blur-sm"
     >
       <div class="flex items-center gap-1.5 min-w-0">
         <AlertTriangle class="w-3.5 h-3.5 text-rose-400 shrink-0" aria-hidden="true" />
         <span class="truncate">
-          待整改提示：当前区域存在 <strong>{{ overlay.rectificationPoints.length }}</strong> 处待整改点位
+          待整改提示：当前区域存在 <strong class="font-num">{{ overlay.rectificationPoints.length }}</strong> 处待整改点位
           （{{ overlay.rectificationPoints.map((r) => `${r.township}:${r.title}`).slice(0, 2).join('；') }}）
         </span>
       </div>
       <button
         type="button"
-        class="text-rose-300 hover:text-white underline whitespace-nowrap shrink-0 cursor-pointer"
+        class="text-[#6DFCE0] hover:text-white underline whitespace-nowrap shrink-0 cursor-pointer"
         @click="emit('open-rectify-detail')"
       >
         查看整改台账
@@ -570,7 +615,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- ECharts Map Viewport -->
-    <div class="relative flex-1 min-h-[260px]">
+    <div class="relative z-10 flex-1 min-h-[260px]">
       <div
         ref="chartRef"
         data-testid="echarts-jilin-map"
