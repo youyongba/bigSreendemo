@@ -225,28 +225,6 @@ export function computeBlockProgress(items) {
   };
 }
 
-export function getStatusMasterState(selectedStatuses = []) {
-  const valid = selectedStatuses.filter((k) => STATUS_KEYS.includes(k));
-  const uniqueCount = new Set(valid).size;
-  return {
-    checked: uniqueCount === STATUS_KEYS.length,
-    indeterminate: uniqueCount > 0 && uniqueCount < STATUS_KEYS.length,
-  };
-}
-
-export function toggleAllStatuses(selectedStatuses = []) {
-  const { checked } = getStatusMasterState(selectedStatuses);
-  return checked ? [] : [...STATUS_KEYS];
-}
-
-export function toggleSingleStatus(selectedStatuses = [], key) {
-  if (!STATUS_KEYS.includes(key)) return [...selectedStatuses];
-  const set = new Set(selectedStatuses);
-  if (set.has(key)) set.delete(key);
-  else set.add(key);
-  return STATUS_KEYS.filter((k) => set.has(k));
-}
-
 export function getWarningMasterState(selectedWarnings = []) {
   const valid = selectedWarnings.filter((k) => WARNING_KEYS.includes(k));
   const uniqueCount = new Set(valid).size;

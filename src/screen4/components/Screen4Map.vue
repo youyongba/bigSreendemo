@@ -24,7 +24,6 @@ import {
   normalizeRegionCode,
   PLANNING_COLOR,
   STATUS_CONFIG,
-  STATUS_KEYS,
   WARNING_TYPES,
 } from '../screen4Logic.js';
 
@@ -42,12 +41,10 @@ const WARNING_PIN_CLASS = {
 const props = defineProps({
   regionCode: { type: String, default: '' },
   block: { type: Object, default: null },
-  selectedStatuses: { type: Array, default: () => [...STATUS_KEYS] },
   selectedCategory: { type: String, default: 'ALL' },
   selectedEngineeringId: { type: String, default: 'ALL' },
   showPlanningZone: { type: Boolean, default: true },
   showFeatureNames: { type: Boolean, default: false },
-  showQualityAlerts: { type: Boolean, default: false },
   warningItems: { type: Array, default: () => [] },
   selectedWarnings: { type: Array, default: () => [] },
   activeWarningId: { type: String, default: '' },
@@ -67,7 +64,6 @@ let boundaryGroup = null;
 let planningGroup = null;
 let featureGroup = null;
 let trackGroup = null;
-let alertGroup = null;
 let warningGroup = null;
 let hoveredId = null;
 let userInteracted = false;
@@ -271,7 +267,6 @@ function renderFeatures() {
 
   const isSingleSelected = Boolean(props.selectedEngineeringId) && props.selectedEngineeringId !== 'ALL';
   const visible = filterEngineeringFeatures(props.block?.engineeringFeatures || [], {
-    statuses: props.selectedStatuses,
     category: props.selectedCategory,
     engineeringId: props.selectedEngineeringId,
   });
@@ -390,33 +385,6 @@ function renderManagerTracks() {
       interactive: false,
     }).addTo(trackGroup);
   });
-}
-
-function renderQualityAlerts() {
-  if (!alertGroup || !map) return;
-  alertGroup.clearLayers();
-  if (!props.showQualityAlerts || !props.block?.qualityAlerts?.length) return;
-
-  for (const qa of props.block.qualityAlerts) {
-    const icon = L.divIcon({
-      className: 's4-marker-shell',
-      html: `<button type="button" class="s4-alert-pin" aria-label="${escapeHtml(`质量巡查告警：${qa.title}`)}" title="${escapeHtml(qa.title)}">!</button>`,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-    });
-    const marker = L.marker(qa.latLng, { icon, pane: 's4OverlayPane', zIndexOffset: 600 });
-    marker.on('click', (e) => {
-      L.DomEvent.stopPropagation(e);
-      const pt = map.latLngToContainerPoint(qa.latLng);
-      emit('select-alert', {
-        kind: 'quality',
-        item: qa,
-        point: { x: pt.x, y: pt.y },
-        size: { width: mapEl.value?.clientWidth || 1440, height: mapEl.value?.clientHeight || 900 },
-      });
-    });
-    marker.addTo(alertGroup);
-  }
 }
 
 function renderWarnings() {
@@ -604,14 +572,12 @@ onMounted(() => {
   featureGroup = L.layerGroup().addTo(map);
   trackGroup = L.layerGroup().addTo(map);
   warningGroup = L.layerGroup().addTo(map);
-  alertGroup = L.layerGroup().addTo(map);
 
   syncSatellite();
   renderBoundaries();
   renderPlanningZone();
   renderFeatures();
   renderManagerTracks();
-  renderQualityAlerts();
   renderWarnings();
   fitActiveView({ animate: false });
 
@@ -647,7 +613,6 @@ watch(
     renderPlanningZone();
     renderFeatures();
     renderManagerTracks();
-    renderQualityAlerts();
     renderWarnings();
     if (!matchedRegion || (props.selectedEngineeringId && props.selectedEngineeringId !== 'ALL')) {
       fitActiveView({ animate: false });
@@ -662,9 +627,8 @@ watch(
   }
 );
 watch(() => props.showPlanningZone, renderPlanningZone);
-watch(() => [props.selectedStatuses, props.selectedCategory, props.showFeatureNames], renderFeatures, { deep: true });
+watch(() => [props.selectedCategory, props.showFeatureNames], renderFeatures);
 watch(() => props.activeManagerTrackIds, renderManagerTracks, { deep: true });
-watch(() => props.showQualityAlerts, renderQualityAlerts);
 watch(() => [props.warningItems, props.selectedWarnings, props.activeWarningId], renderWarnings, { deep: true });
 watch(() => props.showSatellite, syncSatellite);
 

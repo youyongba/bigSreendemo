@@ -1,125 +1,11 @@
 <template>
   <aside
-    aria-label="项目与标段概况面板"
+    aria-label="标段概况与施工人员面板"
     data-testid="s4-right-panel"
     class="pointer-events-auto relative flex max-h-full w-[326px] flex-col xl:w-[356px] 2xl:w-[404px]"
   >
     <div class="panel-scroll s4-right-stack flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto pr-2">
-      <!-- 1. 项目概况 -->
-      <section class="s4-acc-card">
-        <div class="s4-acc-ticks" aria-hidden="true">
-          <span /><span />
-        </div>
-        <div class="s4-acc-header">
-          <h2 class="text-[14.5px] font-medium tracking-[0.06em] text-[#F0FFFA]">项目概况</h2>
-          <button
-            type="button"
-            data-testid="s4-toggle-project-sec"
-            :aria-expanded="openSections.project"
-            class="s4-acc-btn"
-            @click="openSections.project = !openSections.project"
-          >
-            {{ openSections.project ? '收起' : '展开' }}
-            <ChevronDown
-              class="h-3 w-3 transition-transform duration-150"
-              :class="openSections.project ? 'rotate-180' : ''"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-
-        <div v-if="openSections.project" class="bg-[#032A1C]/86 px-4 py-3 text-[12px] text-[#DCF7EC]">
-          <p v-if="!project" class="py-3 text-center text-[#8AC4B0]">暂无项目概况</p>
-          <dl v-else class="divide-y divide-[#116445]/50">
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">项目名称</dt>
-              <dd class="text-right font-medium text-[#F0FFFA]">{{ project.name }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">区域编码</dt>
-              <dd
-                data-testid="s4-project-region-code"
-                class="text-right tabular-nums"
-                :class="regionCode ? 'text-[#5CF2FF]' : 'text-[#89BBA9]'"
-              >
-                {{ regionCode ? `${regionCode}${regionName ? `（${regionName}）` : ''}` : '未配置（不高亮）' }}
-              </dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">建设规模</dt>
-              <dd class="tabular-nums">{{ Number(project.areaMu).toLocaleString('en-US') }} 亩</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">总投资额</dt>
-              <dd class="tabular-nums">{{ formatAmountWan(project.totalInvestmentYuan) }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">建设单位</dt>
-              <dd class="text-right">{{ project.ownerUnit }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">涉及乡镇</dt>
-              <dd class="text-right">{{ project.towns }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">建设工期</dt>
-              <dd class="tabular-nums">{{ project.period }}</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <!-- 2. 项目区概况（仅项目包含项目区时展示） -->
-      <section v-if="hasAreas" class="s4-acc-card" data-testid="s4-area-card">
-        <div class="s4-acc-ticks" aria-hidden="true">
-          <span /><span />
-        </div>
-        <div class="s4-acc-header">
-          <h2 class="text-[14.5px] font-medium tracking-[0.06em] text-[#F0FFFA]">项目区概况</h2>
-          <button
-            type="button"
-            data-testid="s4-toggle-area-sec"
-            :aria-expanded="openSections.area"
-            class="s4-acc-btn"
-            @click="openSections.area = !openSections.area"
-          >
-            {{ openSections.area ? '收起' : '展开' }}
-            <ChevronDown
-              class="h-3 w-3 transition-transform duration-150"
-              :class="openSections.area ? 'rotate-180' : ''"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-
-        <div v-if="openSections.area" class="bg-[#032A1C]/86 px-4 py-3 text-[12px] text-[#DCF7EC]">
-          <p v-if="!area" class="py-3 text-center text-[#8AC4B0]">暂无项目区概况</p>
-          <dl v-else class="divide-y divide-[#116445]/50">
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">项目区</dt>
-              <dd class="font-medium text-[#F0FFFA]">{{ area.name }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">片区面积</dt>
-              <dd class="tabular-nums">{{ Number(area.areaMu).toLocaleString('en-US') }} 亩</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">计划投资</dt>
-              <dd class="tabular-nums">{{ formatAmountWan(area.plannedInvestmentYuan) }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">包含乡镇</dt>
-              <dd class="text-right">{{ area.towns }}</dd>
-            </div>
-            <div class="flex justify-between gap-3 py-1.5">
-              <dt class="shrink-0 text-[#9ADBC4]">监理单位</dt>
-              <dd class="text-right">{{ area.supervisorUnit }}</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      <!-- 3. 标段概况（默认展开，完全还原视觉稿） -->
+      <!-- 1. 标段概况（默认展开） -->
       <section class="s4-acc-card">
         <div class="s4-acc-ticks" aria-hidden="true">
           <span /><span />
@@ -246,7 +132,7 @@
         </div>
       </section>
 
-      <!-- 4. 施工人员列表 -->
+      <!-- 2. 施工人员列表 -->
       <section class="s4-acc-card" data-testid="s4-workers-card">
         <div class="s4-acc-ticks" aria-hidden="true">
           <span /><span />
@@ -306,23 +192,16 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { ChevronDown } from 'lucide-vue-next';
-import { computeBlockProgress, formatAmountPlain, formatAmountWan } from '../screen4Logic.js';
+import { computeBlockProgress, formatAmountPlain } from '../screen4Logic.js';
 
 const props = defineProps({
-  project: { type: Object, default: null },
-  area: { type: Object, default: null },
   block: { type: Object, default: null },
-  hasAreas: { type: Boolean, default: true },
-  regionCode: { type: String, default: '' },
-  regionName: { type: String, default: '' },
   selectedCategory: { type: String, default: 'ALL' },
 });
 
 defineEmits(['select-category']);
 
 const openSections = reactive({
-  project: false,
-  area: false,
   block: true,
   workers: false,
 });

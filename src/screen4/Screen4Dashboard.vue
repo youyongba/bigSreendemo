@@ -9,12 +9,10 @@
         ref="mapRef"
         :region-code="activeRegionCode"
         :block="cascade.block"
-        :selected-statuses="selectedStatuses"
         :selected-category="selectedCategory"
         :selected-engineering-id="cascade.selection.engineeringId"
         :show-planning-zone="showPlanningZone"
         :show-feature-names="showFeatureNames"
-        :show-quality-alerts="showQualityAlerts"
         :warning-items="allWarningItems"
         :selected-warnings="selectedWarnings"
         :active-warning-id="activeWarningId"
@@ -60,9 +58,6 @@
         <div class="flex h-full min-h-0 items-start">
           <Screen4LeftPanel
             v-if="leftPanelOpen"
-            :selected-statuses="selectedStatuses"
-            :status-counts="statusCounts"
-            :show-quality-alerts="showQualityAlerts"
             :selected-warnings="selectedWarnings"
             :warning-groups="warningGroups"
             :active-warning-id="activeWarningId"
@@ -72,9 +67,6 @@
             :selected-category="selectedCategory"
             :managers="cascade.block?.managers || []"
             :active-manager-track-ids="activeManagerTrackIds"
-            @toggle-all-statuses="selectedStatuses = toggleAllStatuses(selectedStatuses)"
-            @toggle-status="selectedStatuses = toggleSingleStatus(selectedStatuses, $event)"
-            @update:show-quality-alerts="showQualityAlerts = $event"
             @toggle-all-warnings="selectedWarnings = toggleAllWarnings(selectedWarnings)"
             @toggle-warning="selectedWarnings = toggleSingleWarning(selectedWarnings, $event)"
             @select-warning-item="handleSelectWarningItem"
@@ -86,7 +78,7 @@
         </div>
 
         <div class="flex h-full min-h-0 items-start gap-3.5 xl:gap-4">
-          <!-- 图例卡片（紧贴右侧项目概况左侧） -->
+          <!-- 图例卡片（紧贴右侧标段概况左侧） -->
           <section
             aria-label="地图图例"
             data-testid="s4-legend"
@@ -114,12 +106,7 @@
           </section>
 
           <Screen4RightPanel
-            :project="cascade.project"
-            :area="cascade.area"
             :block="cascade.block"
-            :has-areas="cascade.hasAreas"
-            :region-code="activeRegionCode"
-            :region-name="resolvedRegionName"
             :selected-category="selectedCategory"
             @select-category="handleCategoryChange"
           />
@@ -311,13 +298,10 @@ import Screen4LeftPanel from './components/Screen4LeftPanel.vue';
 import Screen4RightPanel from './components/Screen4RightPanel.vue';
 import Screen4Map from './components/Screen4Map.vue';
 import { createScreen4Catalog } from './screen4SeedData.js';
-import { JILIN_CITY_GEO_MAP } from '../data/jilinSubMaps.js';
-import { JILIN_GEO_JSON } from '../data/jilinGeo.js';
 import {
   clampPopover,
   computeBlockProgress,
   computeWarningGroups,
-  findRegionFeatureByCode,
   formatAmountWan,
   formatCoord,
   getFeatureCenter,
@@ -326,9 +310,7 @@ import {
   resolveScreen4Cascade,
   STATUS_CONFIG,
   STATUS_KEYS,
-  toggleAllStatuses,
   toggleAllWarnings,
-  toggleSingleStatus,
   toggleSingleWarning,
   WARNING_TYPES,
 } from './screen4Logic.js';
@@ -352,15 +334,9 @@ const activeRegionCode = computed(() =>
     ? normalizeRegionCode(queryRegionCode.value)
     : normalizeRegionCode(cascade.value.project?.regionCode)
 );
-const resolvedRegionName = computed(() => {
-  const hit = findRegionFeatureByCode(activeRegionCode.value, JILIN_CITY_GEO_MAP, JILIN_GEO_JSON);
-  return hit?.name || '';
-});
 const blockProgress = computed(() => computeBlockProgress(cascade.value.block?.items || []));
 
 const leftPanelOpen = ref(true);
-const selectedStatuses = ref([...STATUS_KEYS]);
-const showQualityAlerts = ref(false);
 const selectedWarnings = ref([]);
 const showPlanningZone = ref(true);
 const showFeatureNames = ref(false);
@@ -387,14 +363,6 @@ const recordingClock = computed(() => {
 });
 
 const legendStatuses = STATUS_KEYS.map((k) => STATUS_CONFIG[k]);
-
-const statusCounts = computed(() => {
-  const counts = { completed: 0, in_progress: 0, not_started: 0 };
-  for (const f of cascade.value.block?.engineeringFeatures || []) {
-    if (counts[f.status] !== undefined) counts[f.status] += 1;
-  }
-  return counts;
-});
 
 const warningScopeFeatures = computed(() => {
   const all = cascade.value.block?.engineeringFeatures || [];
@@ -456,9 +424,6 @@ function updateCascade(field, value) {
 
   if (field === 'engineeringId' && resolved.engineering) {
     selectedCategory.value = 'ALL';
-    if (!selectedStatuses.value.includes(resolved.engineering.status)) {
-      selectedStatuses.value = [...selectedStatuses.value, resolved.engineering.status];
-    }
   } else if (field !== 'engineeringId') {
     selectedCategory.value = 'ALL';
     activeManagerTrackIds.value = [];
@@ -534,28 +499,9 @@ function openWarningPopover(item, typeLabel, point, size) {
   };
 }
 
-function handleSelectAlert({ kind, typeLabel, item, point, size }) {
-  if (kind === 'warning') {
-    openWarningPopover(item, typeLabel || '预警', point, size);
-    return;
-  }
-  activeWarningId.value = '';
-  const pos = clampPopover(point.x, point.y, 296, 160, size.width, size.height, {
-    left: leftPanelOpen.value ? 316 : 20,
-    right: 380,
-    top: 140,
-    bottom: 62,
-  });
-  activePopover.value = {
-    x: pos.x,
-    y: pos.y,
-    title: item.title,
-    rows: [
-      { label: '事件类型', value: '质量巡查告警' },
-      ...(item.level ? [{ label: '当前状态', value: item.level, tone: 'text-rose-300' }] : []),
-    ],
-    note: item.detail,
-  };
+function handleSelectAlert({ typeLabel, item, point, size }) {
+  if (!item) return;
+  openWarningPopover(item, typeLabel || '预警', point, size);
 }
 
 async function handleSelectWarningItem(item) {
@@ -599,8 +545,6 @@ function resetAllFilters() {
   const resolved = resolveScreen4Cascade(catalog, {});
   Object.assign(rawSelection, resolved.selection);
   queryRegionCode.value = null;
-  selectedStatuses.value = [...STATUS_KEYS];
-  showQualityAlerts.value = false;
   selectedWarnings.value = [];
   showPlanningZone.value = true;
   showFeatureNames.value = false;

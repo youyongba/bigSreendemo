@@ -372,7 +372,6 @@
   border: none;
 }
 
-.s4-map-root .s4-alert-pin,
 .s4-map-root .s4-warn-pin {
   display: flex;
   align-items: center;
@@ -386,11 +385,6 @@
   cursor: pointer;
   border: 2px solid #fff5f5;
   transition: transform 0.15s ease;
-}
-
-.s4-map-root .s4-alert-pin {
-  background: #e11d48;
-  box-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
 }
 
 .s4-map-root .s4-warn-pin {
@@ -417,7 +411,6 @@
   box-shadow: 0 0 12px rgba(244, 63, 94, 0.88);
 }
 
-.s4-map-root .s4-alert-pin:hover,
 .s4-map-root .s4-warn-pin:hover {
   transform: scale(1.12);
 }
@@ -658,7 +651,7 @@
   clip-path: polygon(100% 4%, 72% 12%, 72% 33%, 0 39%, 0 61%, 72% 67%, 72% 88%, 100% 96%);
 }
 
-/* 768px 紧凑屏高度适配：保持顶/底切图原比例，同时确保右侧 4 个手风琴完整可见 */
+/* 768px 紧凑屏高度适配：保持顶/底切图原比例，同时确保右侧手风琴完整可见 */
 @media (max-height: 820px) {
   .s4-filter-bar {
     padding-top: 2px;

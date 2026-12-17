@@ -9,7 +9,6 @@ import {
   formatAmountPlain,
   formatAmountWan,
   formatCoord,
-  getStatusMasterState,
   getWarningMasterState,
   hasProjectAreas,
   isRecordPendingWarning,
@@ -17,9 +16,7 @@ import {
   normalizeRegionCode,
   parseScreen4Query,
   resolveScreen4Cascade,
-  toggleAllStatuses,
   toggleAllWarnings,
-  toggleSingleStatus,
   toggleSingleWarning,
   WARNING_KEYS,
 } from './screen4Logic.js';
@@ -223,11 +220,6 @@ test('computeBlockProgress, toggles, feature filters, and formatters behave accu
   assert.deepEqual(computeBlockProgress(block.items), { total: 118, completed: 118, percent: 100 });
   assert.deepEqual(computeBlockProgress([{ total: 10, completed: 14 }]), { total: 10, completed: 10, percent: 100 });
 
-  const all = ['completed', 'in_progress', 'not_started'];
-  assert.deepEqual(getStatusMasterState(all), { checked: true, indeterminate: false });
-  assert.deepEqual(toggleAllStatuses(all), []);
-  assert.deepEqual(getStatusMasterState(toggleSingleStatus(all, 'completed')), { checked: false, indeterminate: true });
-
   assert.deepEqual(WARNING_KEYS, ['self_check', 'parallel_check', 'quality_inspection']);
   const allW = toggleAllWarnings([]);
   assert.equal(allW.length, 3);
@@ -238,8 +230,9 @@ test('computeBlockProgress, toggles, feature filters, and formatters behave accu
     { id: '2', status: 'in_progress', category: '田间路' },
     { id: '3', status: 'not_started', category: '土埋管' },
   ];
-  assert.equal(filterEngineeringFeatures(sample, { statuses: all, category: 'ALL', engineeringId: '2' }).length, 1);
-  assert.equal(filterEngineeringFeatures(sample, { statuses: ['completed'], category: 'ALL', engineeringId: '2' }).length, 0);
+  assert.equal(filterEngineeringFeatures(sample, { category: 'ALL', engineeringId: 'ALL' }).length, 3);
+  assert.equal(filterEngineeringFeatures(sample, { category: 'ALL', engineeringId: '2' }).length, 1);
+  assert.equal(filterEngineeringFeatures(sample, { category: '土埋管', engineeringId: 'ALL' }).length, 2);
 
   assert.equal(formatAmountPlain(6295807.12), '6295807.12元');
   assert.equal(formatAmountWan(6295807.12), '629.58 万元');
