@@ -364,7 +364,7 @@
 }
 
 .s4-map-root .s4-county-boundary-active {
-  filter: drop-shadow(0 0 4px rgba(24, 229, 245, 0.55));
+  filter: drop-shadow(0 0 6px rgba(24, 229, 245, 0.78));
 }
 
 .s4-map-root .s4-marker-shell {
@@ -395,7 +395,26 @@
 
 .s4-map-root .s4-warn-pin {
   background: #d97706;
-  box-shadow: 0 0 14px rgba(245, 158, 11, 0.82);
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.78);
+  font-size: 11px;
+}
+
+.s4-map-root .s4-warn-pin--self {
+  background: #d97706;
+  border-color: #fef3c7;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.85);
+}
+
+.s4-map-root .s4-warn-pin--parallel {
+  background: #ea580c;
+  border-color: #ffedd5;
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.85);
+}
+
+.s4-map-root .s4-warn-pin--quality {
+  background: #e11d48;
+  border-color: #ffe4e6;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.88);
 }
 
 .s4-map-root .s4-alert-pin:hover,
@@ -418,14 +437,21 @@
   display: none;
 }
 
-/* 顶部五级筛选盒（1920 五等宽，1440/1366 略加宽项目列防截断） */
-.s4-filter-grid {
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.96fr) minmax(0, 1.56fr) minmax(0, 0.84fr) minmax(0, 0.84fr);
+/* 顶部自适应筛选盒（有项目区 4 列 / 无项目区 3 列，加宽项目列防截断） */
+.s4-filter-grid--3 {
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.8fr) minmax(0, 0.88fr);
+}
+
+.s4-filter-grid--4 {
+  grid-template-columns: minmax(0, 1.34fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.06fr);
 }
 
 @media (min-width: 1680px) {
-  .s4-filter-grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+  .s4-filter-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .s4-filter-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

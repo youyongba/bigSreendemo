@@ -36,6 +36,16 @@
               <dd class="text-right font-medium text-[#F0FFFA]">{{ project.name }}</dd>
             </div>
             <div class="flex justify-between gap-3 py-1.5">
+              <dt class="shrink-0 text-[#9ADBC4]">区域编码</dt>
+              <dd
+                data-testid="s4-project-region-code"
+                class="text-right tabular-nums"
+                :class="regionCode ? 'text-[#5CF2FF]' : 'text-[#89BBA9]'"
+              >
+                {{ regionCode ? `${regionCode}${regionName ? `（${regionName}）` : ''}` : '未配置（不高亮）' }}
+              </dd>
+            </div>
+            <div class="flex justify-between gap-3 py-1.5">
               <dt class="shrink-0 text-[#9ADBC4]">建设规模</dt>
               <dd class="tabular-nums">{{ Number(project.areaMu).toLocaleString('en-US') }} 亩</dd>
             </div>
@@ -59,8 +69,8 @@
         </div>
       </section>
 
-      <!-- 2. 项目区概况 -->
-      <section class="s4-acc-card">
+      <!-- 2. 项目区概况（仅项目包含项目区时展示） -->
+      <section v-if="hasAreas" class="s4-acc-card" data-testid="s4-area-card">
         <div class="s4-acc-ticks" aria-hidden="true">
           <span /><span />
         </div>
@@ -302,6 +312,9 @@ const props = defineProps({
   project: { type: Object, default: null },
   area: { type: Object, default: null },
   block: { type: Object, default: null },
+  hasAreas: { type: Boolean, default: true },
+  regionCode: { type: String, default: '' },
+  regionName: { type: String, default: '' },
   selectedCategory: { type: String, default: 'ALL' },
 });
 

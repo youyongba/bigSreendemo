@@ -137,23 +137,87 @@
             </div>
           </div>
 
-          <div v-if="expanded.warnings" class="space-y-1.5 border-t border-[#147A4F]/55 px-3.5 py-2">
-            <label
-              v-for="w in warningTypes"
-              :key="w.key"
-              class="flex cursor-pointer items-center justify-between text-[11.5px] text-[#D4F5E8] hover:text-white"
-            >
-              <span class="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  :checked="selectedWarnings.includes(w.key)"
-                  class="s4-checkbox"
-                  @change="$emit('toggle-warning', w.key)"
-                />
-                <span>{{ w.label }}</span>
-              </span>
-              <span class="text-[11px] text-[#8ACFB6] tabular-nums">{{ warningCounts[w.key] || 0 }}</span>
-            </label>
+          <div
+            v-if="expanded.warnings"
+            data-testid="s4-warnings-panel"
+            class="divide-y divide-[#126845]/50 border-t border-[#147A4F]/55 px-3 py-1.5"
+          >
+            <div v-for="w in warningTypes" :key="w.key" class="py-1.5" :data-testid="`s4-warn-group-${w.key}`">
+              <div class="flex items-center justify-between gap-1.5">
+                <label class="inline-flex cursor-pointer items-center gap-2 text-[12px] text-[#E6FFF5] hover:text-white">
+                  <input
+                    type="checkbox"
+                    :data-testid="`s4-warn-check-${w.key}`"
+                    :checked="selectedWarnings.includes(w.key)"
+                    class="s4-checkbox"
+                    @change="$emit('toggle-warning', w.key)"
+                  />
+                  <span
+                    class="inline-block h-[2.5px] w-3 shrink-0 rounded-full"
+                    :style="{ backgroundColor: w.color }"
+                    aria-hidden="true"
+                  />
+                  <span class="font-medium">{{ w.label }}</span>
+                </label>
+
+                <button
+                  type="button"
+                  :data-testid="`s4-warn-toggle-${w.key}`"
+                  :aria-expanded="expandedWarnGroups[w.key]"
+                  :aria-label="`展开或收起${w.label}预警工程列表`"
+                  class="inline-flex cursor-pointer items-center gap-1 rounded px-1 py-0.5 text-[11px] text-[#9ADBC4] tabular-nums transition-colors hover:bg-[#0B4A32] hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4DFFBA]"
+                  @click="expandedWarnGroups[w.key] = !expandedWarnGroups[w.key]"
+                >
+                  <span :class="(warningGroups[w.key]?.length || 0) > 0 ? 'font-medium text-[#F4FFFA]' : 'text-[#76B09C]'">
+                    {{ warningGroups[w.key]?.length || 0 }}
+                  </span>
+                  <ChevronRight
+                    class="h-3 w-3 transition-transform duration-150"
+                    :class="expandedWarnGroups[w.key] ? 'rotate-90' : ''"
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+
+              <p class="mt-0.5 pl-[22px] text-[10.5px] leading-snug text-[#7EC1AA]">
+                {{ w.ruleHint }}
+              </p>
+
+              <div v-if="expandedWarnGroups[w.key]" class="mt-1.5 space-y-1 pl-3">
+                <p
+                  v-if="!(warningGroups[w.key] && warningGroups[w.key].length)"
+                  class="py-1 pl-2.5 text-[11px] text-[#70AC98]"
+                >
+                  暂无符合条件工程
+                </p>
+                <button
+                  v-for="item in warningGroups[w.key] || []"
+                  :key="item.id"
+                  type="button"
+                  :data-testid="`s4-warn-item-${item.id}`"
+                  class="block w-full cursor-pointer rounded-[4px] border border-transparent px-2 py-1.5 text-left transition-colors hover:border-[#1E8E61]/65 hover:bg-[#073B28]/70 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4DFFBA]"
+                  :class="activeWarningId === item.id ? 'border-[#2CE89B]/65 bg-[#094730]/80' : 'bg-[#022016]/75'"
+                  :title="`${item.featureName}：${item.summary}`"
+                  @click="$emit('select-warning-item', item)"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="min-w-0 truncate text-[11.5px] font-medium text-[#ECFFF8]">
+                      {{ item.featureName }}
+                    </span>
+                    <span
+                      class="shrink-0 whitespace-nowrap text-[10.5px] font-medium"
+                      :class="item.hasUnrectified ? 'text-[#FDA4AF]' : 'text-[#FCD34D]'"
+                    >
+                      {{ item.statusLabel }}
+                    </span>
+                  </div>
+                  <div class="mt-0.5 flex items-center justify-between gap-2 text-[10.5px] text-[#8ACFB6] tabular-nums">
+                    <span class="min-w-0 truncate">{{ item.triggerText }}</span>
+                    <span class="shrink-0">{{ item.latestDate }}</span>
+                  </div>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -284,14 +348,24 @@
 <script setup>
 import { computed, reactive } from 'vue';
 import { ChevronDown, ChevronRight } from 'lucide-vue-next';
-import { getStatusMasterState, STATUS_CONFIG, STATUS_KEYS, WARNING_TYPES } from '../screen4Logic.js';
+import {
+  getStatusMasterState,
+  getWarningMasterState,
+  STATUS_CONFIG,
+  STATUS_KEYS,
+  WARNING_TYPES,
+} from '../screen4Logic.js';
 
 const props = defineProps({
   selectedStatuses: { type: Array, default: () => [...STATUS_KEYS] },
   statusCounts: { type: Object, default: () => ({}) },
   showQualityAlerts: { type: Boolean, default: false },
   selectedWarnings: { type: Array, default: () => [] },
-  warningCounts: { type: Object, default: () => ({}) },
+  warningGroups: {
+    type: Object,
+    default: () => ({ self_check: [], parallel_check: [], quality_inspection: [] }),
+  },
+  activeWarningId: { type: String, default: '' },
   showPlanningZone: { type: Boolean, default: true },
   showFeatureNames: { type: Boolean, default: false },
   categories: { type: Array, default: () => [] },
@@ -306,6 +380,7 @@ defineEmits([
   'update:showQualityAlerts',
   'toggle-all-warnings',
   'toggle-warning',
+  'select-warning-item',
   'update:showPlanningZone',
   'update:showFeatureNames',
   'update:selectedCategory',
@@ -319,14 +394,17 @@ const expanded = reactive({
   managers: false,
 });
 
+const expandedWarnGroups = reactive({
+  self_check: true,
+  parallel_check: true,
+  quality_inspection: true,
+});
+
 const statusOptions = STATUS_KEYS.map((k) => STATUS_CONFIG[k]);
 const warningTypes = WARNING_TYPES;
 
 const statusMaster = computed(() => getStatusMasterState(props.selectedStatuses));
-const allWarningsChecked = computed(
-  () => WARNING_TYPES.length > 0 && WARNING_TYPES.every((w) => props.selectedWarnings.includes(w.key))
-);
-const someWarningsChecked = computed(
-  () => props.selectedWarnings.length > 0 && !allWarningsChecked.value
-);
+const warningMaster = computed(() => getWarningMasterState(props.selectedWarnings));
+const allWarningsChecked = computed(() => warningMaster.value.checked);
+const someWarningsChecked = computed(() => warningMaster.value.indeterminate);
 </script>

@@ -1,9 +1,11 @@
 <template>
   <section
-    aria-label="五级联动筛选条件"
-    class="s4-filter-bar pointer-events-none relative z-20 flex w-full shrink-0 items-center px-6 pt-1 xl:px-10 xl:pt-1.5 2xl:px-16"
+    :aria-label="hasAreas ? '四级联动筛选条件' : '三级联动筛选条件'"
+    data-testid="s4-filter-bar"
+    :data-has-areas="String(hasAreas)"
+    class="s4-filter-bar pointer-events-none relative z-20 flex w-full shrink-0 items-center px-5 pt-1 xl:px-9 xl:pt-1.5 2xl:px-14"
   >
-    <div class="pointer-events-auto flex w-full items-center gap-2.5">
+    <div class="pointer-events-auto flex w-full items-center gap-2">
       <!-- 左侧立体绿色文件夹折起/展开按钮 -->
       <button
         type="button"
@@ -11,7 +13,7 @@
         :aria-expanded="leftPanelOpen"
         :aria-label="leftPanelOpen ? '收起左侧图层控制面板' : '展开左侧图层控制面板'"
         :title="leftPanelOpen ? '收起左侧控制面板' : '展开左侧控制面板'"
-        class="s4-folder-btn group relative flex h-[44px] w-[46px] shrink-0 cursor-pointer items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4DFFBA] 2xl:h-[48px] 2xl:w-[50px]"
+        class="s4-folder-btn group relative flex h-[44px] w-[44px] shrink-0 cursor-pointer items-center justify-center transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4DFFBA] 2xl:h-[48px] 2xl:w-[48px]"
         @click="$emit('toggle-left')"
       >
         <svg viewBox="0 0 56 54" class="h-full w-full drop-shadow-[0_3px_10px_rgba(32,235,112,0.42)]" aria-hidden="true">
@@ -39,8 +41,11 @@
         </svg>
       </button>
 
-      <!-- 5 个带底部凹槽描边与发光短横的翡翠科技下拉框 -->
-      <div class="s4-filter-grid grid min-w-0 flex-1 gap-2.5">
+      <!-- 按项目是否存在项目区动态渲染 4 项或 3 项筛选下拉框 -->
+      <div
+        class="grid min-w-0 flex-1 gap-2.5"
+        :class="hasAreas ? 's4-filter-grid--4' : 's4-filter-grid--3'"
+      >
         <div
           v-for="field in fields"
           :key="field.id"
@@ -73,7 +78,7 @@
 
           <label
             :for="field.id"
-            class="relative z-10 shrink-0 whitespace-nowrap pl-3 text-[12.5px] text-[#ECFFF8] xl:pl-3.5 xl:text-[13px]"
+            class="relative z-10 shrink-0 whitespace-nowrap pl-2.5 text-[12px] text-[#ECFFF8] xl:pl-3 xl:text-[12.5px] 2xl:text-[13px]"
           >
             {{ field.label }}：
           </label>
@@ -83,7 +88,7 @@
             :value="field.value || ''"
             :title="field.selectedLabel"
             :disabled="field.options.length === 0"
-            class="relative z-10 h-full min-w-0 flex-1 cursor-pointer appearance-none truncate bg-transparent pl-1 pr-6 text-[12.5px] font-normal text-[#F7FFFC] tabular-nums focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 xl:pr-7 xl:text-[13px]"
+            class="relative z-10 h-full min-w-0 flex-1 cursor-pointer appearance-none truncate bg-transparent pl-0.5 pr-5 text-[12px] font-normal text-[#F7FFFC] tabular-nums focus:outline-none disabled:cursor-not-allowed disabled:opacity-55 xl:pr-6 xl:text-[12.5px] 2xl:text-[13px]"
             @change="$emit(field.event, $event.target.value)"
           >
             <option v-if="field.options.length === 0" value="" class="bg-[#032319] text-[#8ECDB3]">暂无数据</option>
@@ -97,7 +102,7 @@
             </option>
           </select>
           <ChevronDown
-            class="pointer-events-none absolute right-2 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-[#B8F7DF]/85 xl:right-2.5"
+            class="pointer-events-none absolute right-1.5 top-1/2 z-10 h-3.5 w-3.5 -translate-y-1/2 text-[#B8F7DF]/85 xl:right-2"
             aria-hidden="true"
           />
         </div>
@@ -112,6 +117,7 @@ import { ChevronDown } from 'lucide-vue-next';
 
 const props = defineProps({
   leftPanelOpen: { type: Boolean, default: true },
+  hasAreas: { type: Boolean, default: true },
   selection: {
     type: Object,
     required: true,
@@ -124,31 +130,15 @@ const props = defineProps({
 
 defineEmits([
   'toggle-left',
-  'change-year',
-  'change-type',
   'change-project',
   'change-area',
   'change-block',
+  'change-engineering',
 ]);
 
 const fields = computed(() => {
+  const engineerings = props.options.engineerings || [];
   const raw = [
-    {
-      id: 's4-filter-year',
-      testId: 's4-filter-year',
-      label: '年度',
-      value: props.selection.year,
-      event: 'change-year',
-      options: (props.options.years || []).map((y) => ({ value: String(y), label: String(y) })),
-    },
-    {
-      id: 's4-filter-type',
-      testId: 's4-filter-type',
-      label: '项目类型',
-      value: props.selection.projectType,
-      event: 'change-type',
-      options: (props.options.projectTypes || []).map((t) => ({ value: t, label: t })),
-    },
     {
       id: 's4-filter-project',
       testId: 's4-filter-project',
@@ -157,14 +147,20 @@ const fields = computed(() => {
       event: 'change-project',
       options: (props.options.projects || []).map((p) => ({ value: String(p.id), label: p.name })),
     },
-    {
+  ];
+
+  if (props.hasAreas) {
+    raw.push({
       id: 's4-filter-area',
       testId: 's4-filter-area',
       label: '项目区',
       value: props.selection.areaId,
       event: 'change-area',
       options: (props.options.areas || []).map((a) => ({ value: String(a.id), label: a.name })),
-    },
+    });
+  }
+
+  raw.push(
     {
       id: 's4-filter-block',
       testId: 's4-filter-block',
@@ -173,7 +169,22 @@ const fields = computed(() => {
       event: 'change-block',
       options: (props.options.blocks || []).map((b) => ({ value: String(b.id), label: b.name })),
     },
-  ];
+    {
+      id: 's4-filter-engineering',
+      testId: 's4-filter-engineering',
+      label: '工程',
+      value: props.selection.engineeringId || 'ALL',
+      event: 'change-engineering',
+      options: [
+        {
+          value: 'ALL',
+          label: engineerings.length > 0 ? `全部工程（${engineerings.length}）` : '全部工程',
+        },
+        ...engineerings.map((f) => ({ value: String(f.id), label: f.name })),
+      ],
+    }
+  );
+
   return raw.map((f) => ({
     ...f,
     selectedLabel: f.options.find((o) => o.value === String(f.value ?? ''))?.label || '',

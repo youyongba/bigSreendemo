@@ -7,20 +7,23 @@
     <div class="absolute inset-0 z-0">
       <Screen4Map
         ref="mapRef"
-        :county-name="activeCountyName"
+        :region-code="activeRegionCode"
         :block="cascade.block"
         :selected-statuses="selectedStatuses"
         :selected-category="selectedCategory"
+        :selected-engineering-id="cascade.selection.engineeringId"
         :show-planning-zone="showPlanningZone"
         :show-feature-names="showFeatureNames"
         :show-quality-alerts="showQualityAlerts"
+        :warning-items="allWarningItems"
         :selected-warnings="selectedWarnings"
+        :active-warning-id="activeWarningId"
         :active-manager-track-ids="activeManagerTrackIds"
         :show-satellite="showSatellite"
         :left-panel-open="leftPanelOpen"
         @select-feature="handleSelectFeature"
         @select-alert="handleSelectAlert"
-        @blank-click="activePopover = null"
+        @blank-click="closePopover"
         @satellite-fallback="handleSatelliteFallback"
       />
     </div>
@@ -42,14 +45,14 @@
 
       <Screen4FilterBar
         :left-panel-open="leftPanelOpen"
+        :has-areas="cascade.hasAreas"
         :selection="cascade.selection"
         :options="cascade.options"
         @toggle-left="leftPanelOpen = !leftPanelOpen"
-        @change-year="updateCascade('year', $event)"
-        @change-type="updateCascade('projectType', $event)"
         @change-project="updateCascade('projectId', $event)"
         @change-area="updateCascade('areaId', $event)"
         @change-block="updateCascade('blockId', $event)"
+        @change-engineering="updateCascade('engineeringId', $event)"
       />
 
       <!-- 中部左右浮动面板 + 图例 -->
@@ -61,7 +64,8 @@
             :status-counts="statusCounts"
             :show-quality-alerts="showQualityAlerts"
             :selected-warnings="selectedWarnings"
-            :warning-counts="warningCounts"
+            :warning-groups="warningGroups"
+            :active-warning-id="activeWarningId"
             :show-planning-zone="showPlanningZone"
             :show-feature-names="showFeatureNames"
             :categories="categoryOptions"
@@ -73,9 +77,10 @@
             @update:show-quality-alerts="showQualityAlerts = $event"
             @toggle-all-warnings="selectedWarnings = toggleAllWarnings(selectedWarnings)"
             @toggle-warning="selectedWarnings = toggleSingleWarning(selectedWarnings, $event)"
+            @select-warning-item="handleSelectWarningItem"
             @update:show-planning-zone="showPlanningZone = $event"
             @update:show-feature-names="showFeatureNames = $event"
-            @update:selected-category="selectedCategory = $event"
+            @update:selected-category="handleCategoryChange"
             @toggle-manager-track="toggleManagerTrack"
           />
         </div>
@@ -112,8 +117,11 @@
             :project="cascade.project"
             :area="cascade.area"
             :block="cascade.block"
+            :has-areas="cascade.hasAreas"
+            :region-code="activeRegionCode"
+            :region-name="resolvedRegionName"
             :selected-category="selectedCategory"
-            @select-category="selectedCategory = $event"
+            @select-category="handleCategoryChange"
           />
         </div>
       </main>
@@ -142,7 +150,7 @@
       data-testid="s4-popover"
       role="dialog"
       :aria-label="activePopover.title"
-      class="fixed z-40 w-[268px] overflow-hidden rounded-[5px] border border-[#22D688]/75 bg-[#022117]/95 text-[#E8FFF6] shadow-[0_12px_32px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(124,255,200,0.45)] backdrop-blur-md"
+      class="fixed z-40 w-[296px] overflow-hidden rounded-[5px] border border-[#22D688]/75 bg-[#022117]/95 text-[#E8FFF6] shadow-[0_12px_32px_rgba(0,0,0,0.68),inset_0_1px_0_rgba(124,255,200,0.45)] backdrop-blur-md"
       :style="{ left: `${activePopover.x}px`, top: `${activePopover.y}px` }"
     >
       <div class="flex items-center justify-between gap-2 border-b border-[#167E53]/65 bg-[#043624]/90 px-3 py-2">
@@ -151,7 +159,7 @@
           type="button"
           aria-label="关闭详情浮层"
           class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-[#9AE3C8] hover:bg-[#0B4F35] hover:text-white"
-          @click="activePopover = null"
+          @click="closePopover"
         >
           <X class="h-3.5 w-3.5" aria-hidden="true" />
         </button>
@@ -161,7 +169,18 @@
           <span class="shrink-0 text-[#8FD4BB]">{{ row.label }}</span>
           <span class="text-right font-medium tabular-nums" :class="row.tone || 'text-[#F0FFFA]'">{{ row.value }}</span>
         </div>
-        <p v-if="activePopover.note" class="mt-1 border-t border-[#126645]/50 pt-1.5 leading-relaxed text-[#B6E8D6]">
+        <div v-if="activePopover.details && activePopover.details.length" class="mt-1.5 space-y-1.5 border-t border-[#126645]/55 pt-1.5">
+          <div v-for="(d, idx) in activePopover.details" :key="`${d.name}-${idx}`" class="text-[11px] leading-relaxed">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium text-[#ECFFF8]">{{ d.name }}</span>
+              <span class="shrink-0 text-[10.5px]" :class="d.rectified ? 'text-[#FCD34D]' : 'text-[#FDA4AF]'">
+                {{ `${d.rectified ? '已整改' : '未整改'} · ${d.supervisorReviewed ? '监理已审核' : '监理未审核'}` }}
+              </span>
+            </div>
+            <p v-if="d.issue" class="text-[#B4E6D4]">{{ d.issue }}</p>
+          </div>
+        </div>
+        <p v-else-if="activePopover.note" class="mt-1 border-t border-[#126645]/50 pt-1.5 leading-relaxed text-[#B6E8D6]">
           {{ activePopover.note }}
         </p>
       </div>
@@ -284,7 +303,7 @@
 </template>
 
 <script setup>
-import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { X } from 'lucide-vue-next';
 import Screen4Header from './components/Screen4Header.vue';
 import Screen4FilterBar from './components/Screen4FilterBar.vue';
@@ -292,10 +311,17 @@ import Screen4LeftPanel from './components/Screen4LeftPanel.vue';
 import Screen4RightPanel from './components/Screen4RightPanel.vue';
 import Screen4Map from './components/Screen4Map.vue';
 import { createScreen4Catalog } from './screen4SeedData.js';
+import { JILIN_CITY_GEO_MAP } from '../data/jilinSubMaps.js';
+import { JILIN_GEO_JSON } from '../data/jilinGeo.js';
 import {
   clampPopover,
   computeBlockProgress,
+  computeWarningGroups,
+  findRegionFeatureByCode,
   formatAmountWan,
+  formatCoord,
+  getFeatureCenter,
+  normalizeRegionCode,
   parseScreen4Query,
   resolveScreen4Cascade,
   STATUS_CONFIG,
@@ -315,12 +341,21 @@ const catalog = createScreen4Catalog();
 const initialQuery =
   typeof window !== 'undefined'
     ? parseScreen4Query(window.location.search, window.location.hash)
-    : {};
+    : { regionCode: null, engineeringId: 'ALL' };
 const initialResolved = resolveScreen4Cascade(catalog, initialQuery);
 
 const rawSelection = reactive({ ...initialResolved.selection });
+const queryRegionCode = ref(initialQuery.regionCode);
 const cascade = computed(() => resolveScreen4Cascade(catalog, rawSelection));
-const activeCountyName = computed(() => cascade.value.project?.countyName || '东丰县');
+const activeRegionCode = computed(() =>
+  queryRegionCode.value !== null
+    ? normalizeRegionCode(queryRegionCode.value)
+    : normalizeRegionCode(cascade.value.project?.regionCode)
+);
+const resolvedRegionName = computed(() => {
+  const hit = findRegionFeatureByCode(activeRegionCode.value, JILIN_CITY_GEO_MAP, JILIN_GEO_JSON);
+  return hit?.name || '';
+});
 const blockProgress = computed(() => computeBlockProgress(cascade.value.block?.items || []));
 
 const leftPanelOpen = ref(true);
@@ -335,6 +370,7 @@ const showSatellite = ref(false);
 
 const mapRef = ref(null);
 const activePopover = ref(null);
+const activeWarningId = ref('');
 const adminModalOpen = ref(false);
 const logoutModalOpen = ref(false);
 const toastMessage = ref('');
@@ -360,13 +396,21 @@ const statusCounts = computed(() => {
   return counts;
 });
 
-const warningCounts = computed(() => {
-  const counts = Object.fromEntries(WARNING_TYPES.map((w) => [w.key, 0]));
-  for (const w of cascade.value.block?.warnings || []) {
-    if (counts[w.type] !== undefined) counts[w.type] += 1;
+const warningScopeFeatures = computed(() => {
+  const all = cascade.value.block?.engineeringFeatures || [];
+  const engId = cascade.value.selection.engineeringId;
+  if (engId && engId !== 'ALL') {
+    return all.filter((f) => String(f.id) === String(engId));
   }
-  return counts;
+  return all;
 });
+
+const warningGroups = computed(() => computeWarningGroups(warningScopeFeatures.value));
+const allWarningItems = computed(() => [
+  ...warningGroups.value.self_check,
+  ...warningGroups.value.parallel_check,
+  ...warningGroups.value.quality_inspection,
+]);
 
 const categoryOptions = computed(() => {
   const set = new Set();
@@ -379,6 +423,11 @@ const categoryOptions = computed(() => {
   return Array.from(set);
 });
 
+function closePopover() {
+  activePopover.value = null;
+  activeWarningId.value = '';
+}
+
 function showToast(msg) {
   toastMessage.value = msg;
   if (toastTimer) clearTimeout(toastTimer);
@@ -390,26 +439,42 @@ function showToast(msg) {
 
 function updateCascade(field, value) {
   const next = { ...cascade.value.selection, [field]: value };
-  if (field === 'year') {
-    next.projectType = null;
-    next.projectId = null;
+  if (field === 'projectId') {
     next.areaId = null;
     next.blockId = null;
-  } else if (field === 'projectType') {
-    next.projectId = null;
-    next.areaId = null;
-    next.blockId = null;
-  } else if (field === 'projectId') {
-    next.areaId = null;
-    next.blockId = null;
+    next.engineeringId = 'ALL';
+    queryRegionCode.value = null;
   } else if (field === 'areaId') {
     next.blockId = null;
+    next.engineeringId = 'ALL';
+  } else if (field === 'blockId') {
+    next.engineeringId = 'ALL';
   }
+
   const resolved = resolveScreen4Cascade(catalog, next);
   Object.assign(rawSelection, resolved.selection);
-  selectedCategory.value = 'ALL';
-  activeManagerTrackIds.value = [];
-  activePopover.value = null;
+
+  if (field === 'engineeringId' && resolved.engineering) {
+    selectedCategory.value = 'ALL';
+    if (!selectedStatuses.value.includes(resolved.engineering.status)) {
+      selectedStatuses.value = [...selectedStatuses.value, resolved.engineering.status];
+    }
+  } else if (field !== 'engineeringId') {
+    selectedCategory.value = 'ALL';
+    activeManagerTrackIds.value = [];
+  }
+  closePopover();
+}
+
+function handleCategoryChange(category) {
+  selectedCategory.value = category;
+  if (
+    category !== 'ALL' &&
+    cascade.value.engineering &&
+    cascade.value.engineering.category !== category
+  ) {
+    rawSelection.engineeringId = 'ALL';
+  }
 }
 
 function toggleManagerTrack(id) {
@@ -420,11 +485,12 @@ function toggleManagerTrack(id) {
 }
 
 function handleSelectFeature({ feature, point, size }) {
-  const pos = clampPopover(point.x, point.y, 268, 178, size.width, size.height, {
+  activeWarningId.value = '';
+  const pos = clampPopover(point.x, point.y, 296, 204, size.width, size.height, {
     left: leftPanelOpen.value ? 316 : 20,
     right: 380,
     top: 140,
-    bottom: 42,
+    bottom: 62,
   });
   activePopover.value = {
     x: pos.x,
@@ -436,30 +502,73 @@ function handleSelectFeature({ feature, point, size }) {
       { label: '建设状态', value: STATUS_CONFIG[feature.status]?.label || '--' },
       { label: '规格规模', value: feature.spec },
       { label: '形象进度', value: `${feature.completedRatio}%` },
+      { label: '中心坐标', value: formatCoord(getFeatureCenter(feature)) },
     ],
     note: `所属标段：${cascade.value.project?.name || ''} · ${feature.township}`,
   };
 }
 
-function handleSelectAlert({ kind, typeLabel, item, point, size }) {
-  const pos = clampPopover(point.x, point.y, 268, 152, size.width, size.height, {
+function openWarningPopover(item, typeLabel, point, size) {
+  const detailCount = Array.isArray(item.details) ? item.details.length : 0;
+  const estHeight = Math.min(340, 178 + detailCount * 48);
+  const pos = clampPopover(point.x, point.y, 296, estHeight, size.width, size.height, {
     left: leftPanelOpen.value ? 316 : 20,
     right: 380,
     top: 140,
-    bottom: 42,
+    bottom: 62,
+  });
+  activeWarningId.value = item.id;
+  activePopover.value = {
+    x: pos.x,
+    y: pos.y,
+    title: item.featureName,
+    rows: [
+      { label: '预警类型', value: `${typeLabel}预警`, tone: item.type === 'quality_inspection' ? 'text-rose-300' : 'text-amber-300' },
+      { label: '工程编码', value: item.featureCode },
+      { label: '检验结果', value: '不合格', tone: 'text-rose-300' },
+      { label: '闭环状态', value: item.statusLabel, tone: item.hasUnrectified ? 'text-rose-300' : 'text-amber-300' },
+      { label: '工程坐标', value: formatCoord(item.latLng) },
+    ],
+    details: item.details || [],
+    note: item.summary,
+  };
+}
+
+function handleSelectAlert({ kind, typeLabel, item, point, size }) {
+  if (kind === 'warning') {
+    openWarningPopover(item, typeLabel || '预警', point, size);
+    return;
+  }
+  activeWarningId.value = '';
+  const pos = clampPopover(point.x, point.y, 296, 160, size.width, size.height, {
+    left: leftPanelOpen.value ? 316 : 20,
+    right: 380,
+    top: 140,
+    bottom: 62,
   });
   activePopover.value = {
     x: pos.x,
     y: pos.y,
     title: item.title,
     rows: [
-      { label: '事件类型', value: kind === 'quality' ? '质量巡查告警' : typeLabel || '预警信息' },
-      ...(item.level
-        ? [{ label: '当前状态', value: item.level, tone: kind === 'quality' ? 'text-rose-300' : 'text-amber-300' }]
-        : []),
+      { label: '事件类型', value: '质量巡查告警' },
+      ...(item.level ? [{ label: '当前状态', value: item.level, tone: 'text-rose-300' }] : []),
     ],
     note: item.detail,
   };
+}
+
+async function handleSelectWarningItem(item) {
+  if (!item) return;
+  if (!selectedWarnings.value.includes(item.type)) {
+    selectedWarnings.value = toggleSingleWarning(selectedWarnings.value, item.type);
+  }
+  const typeLabel = WARNING_TYPES.find((w) => w.key === item.type)?.label || '预警';
+  await nextTick();
+  const focused = mapRef.value?.focusLatLng(item.latLng, { maxZoom: 11.8 });
+  const point = focused?.point || { x: 640, y: 420 };
+  const size = focused?.size || { width: 1440, height: 900 };
+  openWarningPopover(item, typeLabel, point, size);
 }
 
 function toggleRecording() {
@@ -489,6 +598,7 @@ function handleSatelliteFallback() {
 function resetAllFilters() {
   const resolved = resolveScreen4Cascade(catalog, {});
   Object.assign(rawSelection, resolved.selection);
+  queryRegionCode.value = null;
   selectedStatuses.value = [...STATUS_KEYS];
   showQualityAlerts.value = false;
   selectedWarnings.value = [];
@@ -496,10 +606,10 @@ function resetAllFilters() {
   showFeatureNames.value = false;
   selectedCategory.value = 'ALL';
   activeManagerTrackIds.value = [];
-  activePopover.value = null;
+  closePopover();
   leftPanelOpen.value = true;
   adminModalOpen.value = false;
-  mapRef.value?.fitActiveCounty({ animate: true });
+  mapRef.value?.fitActiveView({ animate: false });
   showToast('已恢复默认筛选与地图视图');
 }
 
@@ -534,7 +644,7 @@ function handleGoHome() {
 
 function handleKeydown(e) {
   if (e.key === 'Escape') {
-    activePopover.value = null;
+    closePopover();
     adminModalOpen.value = false;
     logoutModalOpen.value = false;
   }
