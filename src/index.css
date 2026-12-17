@@ -430,21 +430,21 @@
   display: none;
 }
 
-/* 顶部自适应筛选盒（有项目区 4 列 / 无项目区 3 列，加宽项目列防截断） */
-.s4-filter-grid--3 {
-  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.8fr) minmax(0, 0.88fr);
+/* 顶部自适应筛选盒（有项目区 3 列 / 无项目区 2 列，加宽项目列防截断） */
+.s4-filter-grid--2 {
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
 }
 
-.s4-filter-grid--4 {
-  grid-template-columns: minmax(0, 1.34fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.06fr);
+.s4-filter-grid--3 {
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 0.82fr) minmax(0, 0.82fr);
 }
 
 @media (min-width: 1680px) {
+  .s4-filter-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .s4-filter-grid--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .s4-filter-grid--4 {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 

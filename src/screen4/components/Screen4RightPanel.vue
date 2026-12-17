@@ -31,15 +31,9 @@
         <div v-if="openSections.block" class="s4-block-body bg-[#022117]/88 p-2">
           <p v-if="!block" class="py-6 text-center text-[12px] text-[#8AC4B0]">暂无标段数据</p>
           <template v-else>
-            <!-- 标段名称 & 总金额 -->
-            <div class="s4-block-meta flex items-center justify-between gap-3 bg-[#043222]/85 px-3.5 py-2.5 text-[12px] text-[#E6FAF2]">
-              <span class="shrink-0 whitespace-nowrap">标段名称：{{ block.name }}</span>
-              <span
-                class="min-w-0 truncate text-right tabular-nums"
-                :title="`标段总金额：${formatAmountPlain(block.amountYuan)}`"
-              >
-                标段总金额：{{ formatAmountPlain(block.amountYuan) }}
-              </span>
+            <!-- 标段名称 -->
+            <div class="s4-block-meta flex items-center bg-[#043222]/85 px-3.5 py-2.5 text-[12px] text-[#E6FAF2]">
+              <span class="min-w-0 truncate" :title="`标段名称：${block.name}`">标段名称：{{ block.name }}</span>
             </div>
 
             <!-- 施工内容三列居中表格 -->
@@ -192,7 +186,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { ChevronDown } from 'lucide-vue-next';
-import { computeBlockProgress, formatAmountPlain } from '../screen4Logic.js';
+import { computeBlockProgress } from '../screen4Logic.js';
 
 const props = defineProps({
   block: { type: Object, default: null },

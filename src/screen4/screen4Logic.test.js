@@ -6,8 +6,6 @@ import {
   computeWarningGroups,
   filterEngineeringFeatures,
   findRegionFeatureByCode,
-  formatAmountPlain,
-  formatAmountWan,
   formatCoord,
   getWarningMasterState,
   hasProjectAreas,
@@ -34,23 +32,20 @@ test('isScreen4Route matches path and hash URLs without matching other screens',
   assert.equal(isScreen4Route('/', '#/expo/project'), false);
 });
 
-test('parseScreen4Query reads search or hash params including regionCode and engineeringId', () => {
-  const q1 = parseScreen4Query('?projectId=df-2024-hs&regionCode=220421&engineeringId=e-1', '');
+test('parseScreen4Query reads search or hash params including regionCode', () => {
+  const q1 = parseScreen4Query('?projectId=df-2024-hs&regionCode=220421', '');
   assert.equal(q1.projectId, 'df-2024-hs');
   assert.equal(q1.regionCode, '220421');
-  assert.equal(q1.engineeringId, 'e-1');
 
-  const q2 = parseScreen4Query('', '#/screen4?blockId=dxz-1&adcode=220102&featureId=f-9');
+  const q2 = parseScreen4Query('', '#/screen4?blockId=dxz-1&adcode=220102');
   assert.equal(q2.blockId, 'dxz-1');
   assert.equal(q2.regionCode, '220102');
-  assert.equal(q2.engineeringId, 'f-9');
 
   const q3 = parseScreen4Query('?regionCode=none', '');
   assert.equal(q3.regionCode, '');
 
   const q4 = parseScreen4Query('', '');
   assert.equal(q4.regionCode, null);
-  assert.equal(q4.engineeringId, 'ALL');
 });
 
 test('normalizeRegionCode and findRegionFeatureByCode match district, city, 12-digit prefix, and reject empty/unknown', () => {
@@ -82,7 +77,7 @@ test('normalizeRegionCode and findRegionFeatureByCode match district, city, 12-d
   assert.equal(findRegionFeatureByCode('999999', JILIN_CITY_GEO_MAP, JILIN_GEO_JSON), null);
 });
 
-test('resolveScreen4Cascade supports projects with areas, projects without areas, and engineeringId ALL default', () => {
+test('resolveScreen4Cascade supports projects with areas and projects without areas', () => {
   const catalog = createScreen4Catalog();
   const initial = resolveScreen4Cascade(catalog, {});
   assert.equal(initial.hasAreas, true);
@@ -92,33 +87,23 @@ test('resolveScreen4Cascade supports projects with areas, projects without areas
   assert.equal(initial.project.regionCode, '220421');
   assert.equal(initial.area.name, '一标段');
   assert.equal(initial.block.name, '那丹伯镇');
-  assert.equal(initial.selection.engineeringId, 'ALL');
-  assert.equal(initial.engineering, null);
-  assert.ok(initial.options.engineerings.length >= 20);
+  assert.ok(initial.block.engineeringFeatures.length >= 20);
 
   // Unique codes and names within default block
-  const codes = new Set(initial.options.engineerings.map((e) => e.code));
-  const names = new Set(initial.options.engineerings.map((e) => e.name));
-  assert.equal(codes.size, initial.options.engineerings.length);
-  assert.equal(names.size, initial.options.engineerings.length);
-
-  // Pick a specific engineering feature
-  const firstEng = initial.options.engineerings[0];
-  const picked = resolveScreen4Cascade(catalog, { ...initial.selection, engineeringId: firstEng.id });
-  assert.equal(picked.selection.engineeringId, firstEng.id);
-  assert.equal(picked.engineering.id, firstEng.id);
+  const codes = new Set(initial.block.engineeringFeatures.map((e) => e.code));
+  const names = new Set(initial.block.engineeringFeatures.map((e) => e.name));
+  assert.equal(codes.size, initial.block.engineeringFeatures.length);
+  assert.equal(names.size, initial.block.engineeringFeatures.length);
 
   // Switch to a project WITHOUT project areas (东辽县)
   const noArea = resolveScreen4Cascade(catalog, {
     projectId: 'dl-2025-hs',
-    engineeringId: firstEng.id,
   });
   assert.equal(noArea.hasAreas, false);
   assert.equal(noArea.area, null);
   assert.equal(noArea.options.areas.length, 0);
   assert.equal(noArea.options.blocks.length, 2);
   assert.equal(noArea.block.name, '白泉镇');
-  assert.equal(noArea.selection.engineeringId, 'ALL');
 
   // Switch to cross-county project without regionCode
   const cross = resolveScreen4Cascade(catalog, {
@@ -126,7 +111,7 @@ test('resolveScreen4Cascade supports projects with areas, projects without areas
   });
   assert.equal(cross.hasAreas, false);
   assert.equal(cross.project.regionCode, '');
-  assert.ok(cross.options.engineerings.length > 0);
+  assert.ok(cross.block.engineeringFeatures.length > 0);
 
   // Direct jump to 2024 project without year/projectType filters
   const y2024 = resolveScreen4Cascade(catalog, { projectId: 'df-2024-hs' });
@@ -230,12 +215,9 @@ test('computeBlockProgress, toggles, feature filters, and formatters behave accu
     { id: '2', status: 'in_progress', category: '田间路' },
     { id: '3', status: 'not_started', category: '土埋管' },
   ];
-  assert.equal(filterEngineeringFeatures(sample, { category: 'ALL', engineeringId: 'ALL' }).length, 3);
-  assert.equal(filterEngineeringFeatures(sample, { category: 'ALL', engineeringId: '2' }).length, 1);
-  assert.equal(filterEngineeringFeatures(sample, { category: '土埋管', engineeringId: 'ALL' }).length, 2);
-
-  assert.equal(formatAmountPlain(6295807.12), '6295807.12元');
-  assert.equal(formatAmountWan(6295807.12), '629.58 万元');
+  assert.equal(filterEngineeringFeatures(sample, { category: 'ALL' }).length, 3);
+  assert.equal(filterEngineeringFeatures(sample, { category: '田间路' }).length, 1);
+  assert.equal(filterEngineeringFeatures(sample, { category: '土埋管' }).length, 2);
   assert.equal(formatCoord([42.905, 125.635]), '125.6350°E, 42.9050°N');
   const pos = clampPopover(1400, 10, 260, 180, 1440, 900, { left: 320, right: 380, top: 140, bottom: 40 });
   assert.equal(pos.x, 800);

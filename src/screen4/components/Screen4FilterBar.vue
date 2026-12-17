@@ -1,6 +1,6 @@
 <template>
   <section
-    :aria-label="hasAreas ? '四级联动筛选条件' : '三级联动筛选条件'"
+    :aria-label="hasAreas ? '三级联动筛选条件' : '二级联动筛选条件'"
     data-testid="s4-filter-bar"
     :data-has-areas="String(hasAreas)"
     class="s4-filter-bar pointer-events-none relative z-20 flex w-full shrink-0 items-center px-5 pt-1 xl:px-9 xl:pt-1.5 2xl:px-14"
@@ -41,10 +41,10 @@
         </svg>
       </button>
 
-      <!-- 按项目是否存在项目区动态渲染 4 项或 3 项筛选下拉框 -->
+      <!-- 按项目是否存在项目区动态渲染 3 项或 2 项筛选下拉框 -->
       <div
         class="grid min-w-0 flex-1 gap-2.5"
-        :class="hasAreas ? 's4-filter-grid--4' : 's4-filter-grid--3'"
+        :class="hasAreas ? 's4-filter-grid--3' : 's4-filter-grid--2'"
       >
         <div
           v-for="field in fields"
@@ -133,11 +133,9 @@ defineEmits([
   'change-project',
   'change-area',
   'change-block',
-  'change-engineering',
 ]);
 
 const fields = computed(() => {
-  const engineerings = props.options.engineerings || [];
   const raw = [
     {
       id: 's4-filter-project',
@@ -160,30 +158,14 @@ const fields = computed(() => {
     });
   }
 
-  raw.push(
-    {
-      id: 's4-filter-block',
-      testId: 's4-filter-block',
-      label: '标段',
-      value: props.selection.blockId,
-      event: 'change-block',
-      options: (props.options.blocks || []).map((b) => ({ value: String(b.id), label: b.name })),
-    },
-    {
-      id: 's4-filter-engineering',
-      testId: 's4-filter-engineering',
-      label: '工程',
-      value: props.selection.engineeringId || 'ALL',
-      event: 'change-engineering',
-      options: [
-        {
-          value: 'ALL',
-          label: engineerings.length > 0 ? `全部工程（${engineerings.length}）` : '全部工程',
-        },
-        ...engineerings.map((f) => ({ value: String(f.id), label: f.name })),
-      ],
-    }
-  );
+  raw.push({
+    id: 's4-filter-block',
+    testId: 's4-filter-block',
+    label: '标段',
+    value: props.selection.blockId,
+    event: 'change-block',
+    options: (props.options.blocks || []).map((b) => ({ value: String(b.id), label: b.name })),
+  });
 
   return raw.map((f) => ({
     ...f,

@@ -140,41 +140,7 @@
           </div>
         </div>
 
-        <!-- 2. 农田建设规划区 -->
-        <div class="s4-ctrl-row">
-          <button
-            type="button"
-            data-testid="s4-expand-planning"
-            :aria-expanded="expanded.planning"
-            class="flex min-h-[40px] w-full cursor-pointer items-center justify-between px-3.5 text-left transition-colors hover:bg-[#083B28]/45 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#4DFFBA]"
-            @click="expanded.planning = !expanded.planning"
-          >
-            <span class="text-[12.5px] text-[#E6FFF5]">农田建设规划区</span>
-            <ChevronRight
-              class="h-3.5 w-3.5 text-[#8ADBC0] transition-transform duration-150"
-              :class="expanded.planning ? 'rotate-90' : ''"
-              aria-hidden="true"
-            />
-          </button>
-
-          <div v-if="expanded.planning" class="border-t border-[#147A4F]/55 px-3.5 py-2">
-            <label class="flex cursor-pointer items-center justify-between text-[11.5px] text-[#D4F5E8] hover:text-white">
-              <span class="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  data-testid="s4-planning-toggle"
-                  :checked="showPlanningZone"
-                  class="s4-checkbox"
-                  @change="$emit('update:showPlanningZone', $event.target.checked)"
-                />
-                <span>展示规划片区边界与地块</span>
-              </span>
-              <span class="inline-block h-[2.5px] w-3.5 rounded-full bg-[#5CF28D]" />
-            </label>
-          </div>
-        </div>
-
-        <!-- 3. 工程名称 -->
+        <!-- 2. 工程名称 -->
         <div class="s4-ctrl-row">
           <div class="flex min-h-[40px] items-center justify-between gap-2 px-3.5">
             <span class="shrink-0 whitespace-nowrap text-[12.5px] text-[#E6FFF5]">工程名称</span>
@@ -196,7 +162,7 @@
           </div>
         </div>
 
-        <!-- 4. 工程类别 -->
+        <!-- 3. 工程类别 -->
         <div class="s4-ctrl-row">
           <div class="relative flex min-h-[40px] items-center gap-3 px-3.5">
             <label for="s4-category-select" class="shrink-0 whitespace-nowrap text-[12.5px] text-[#E6FFF5]">工程类别</label>
@@ -219,7 +185,7 @@
           </div>
         </div>
 
-        <!-- 5. 管理人员 -->
+        <!-- 4. 管理人员 -->
         <div class="s4-ctrl-row">
           <button
             type="button"
@@ -276,7 +242,6 @@ const props = defineProps({
     default: () => ({ self_check: [], parallel_check: [], quality_inspection: [] }),
   },
   activeWarningId: { type: String, default: '' },
-  showPlanningZone: { type: Boolean, default: true },
   showFeatureNames: { type: Boolean, default: false },
   categories: { type: Array, default: () => [] },
   selectedCategory: { type: String, default: 'ALL' },
@@ -288,7 +253,6 @@ defineEmits([
   'toggle-all-warnings',
   'toggle-warning',
   'select-warning-item',
-  'update:showPlanningZone',
   'update:showFeatureNames',
   'update:selectedCategory',
   'toggle-manager-track',
@@ -296,7 +260,6 @@ defineEmits([
 
 const expanded = reactive({
   warnings: false,
-  planning: false,
   managers: false,
 });
 

@@ -10,8 +10,6 @@
         :region-code="activeRegionCode"
         :block="cascade.block"
         :selected-category="selectedCategory"
-        :selected-engineering-id="cascade.selection.engineeringId"
-        :show-planning-zone="showPlanningZone"
         :show-feature-names="showFeatureNames"
         :warning-items="allWarningItems"
         :selected-warnings="selectedWarnings"
@@ -50,7 +48,6 @@
         @change-project="updateCascade('projectId', $event)"
         @change-area="updateCascade('areaId', $event)"
         @change-block="updateCascade('blockId', $event)"
-        @change-engineering="updateCascade('engineeringId', $event)"
       />
 
       <!-- 中部左右浮动面板 + 图例 -->
@@ -61,7 +58,6 @@
             :selected-warnings="selectedWarnings"
             :warning-groups="warningGroups"
             :active-warning-id="activeWarningId"
-            :show-planning-zone="showPlanningZone"
             :show-feature-names="showFeatureNames"
             :categories="categoryOptions"
             :selected-category="selectedCategory"
@@ -70,7 +66,6 @@
             @toggle-all-warnings="selectedWarnings = toggleAllWarnings(selectedWarnings)"
             @toggle-warning="selectedWarnings = toggleSingleWarning(selectedWarnings, $event)"
             @select-warning-item="handleSelectWarningItem"
-            @update:show-planning-zone="showPlanningZone = $event"
             @update:show-feature-names="showFeatureNames = $event"
             @update:selected-category="handleCategoryChange"
             @toggle-manager-track="toggleManagerTrack"
@@ -195,7 +190,7 @@
           </button>
         </div>
         <div class="space-y-3.5 px-4 py-4 text-[12.5px]">
-          <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="grid grid-cols-2 gap-2 text-center">
             <div class="rounded border border-[#156E4A]/65 bg-[#032B1D]/80 py-2">
               <div class="text-[11px] text-[#8ED3BA]">当前标段</div>
               <div class="mt-0.5 truncate px-1 font-semibold text-[#F4FFFA]">{{ cascade.block?.name || '--' }}</div>
@@ -203,10 +198,6 @@
             <div class="rounded border border-[#156E4A]/65 bg-[#032B1D]/80 py-2">
               <div class="text-[11px] text-[#8ED3BA]">施工项合计</div>
               <div class="mt-0.5 font-semibold text-[#34F5AD] tabular-nums">{{ blockProgress.completed }} / {{ blockProgress.total }}</div>
-            </div>
-            <div class="rounded border border-[#156E4A]/65 bg-[#032B1D]/80 py-2">
-              <div class="text-[11px] text-[#8ED3BA]">标段总金额</div>
-              <div class="mt-0.5 font-semibold text-[#F4FFFA] tabular-nums">{{ formatAmountWan(cascade.block?.amountYuan) }}</div>
             </div>
           </div>
 
@@ -302,7 +293,6 @@ import {
   clampPopover,
   computeBlockProgress,
   computeWarningGroups,
-  formatAmountWan,
   formatCoord,
   getFeatureCenter,
   normalizeRegionCode,
@@ -323,7 +313,7 @@ const catalog = createScreen4Catalog();
 const initialQuery =
   typeof window !== 'undefined'
     ? parseScreen4Query(window.location.search, window.location.hash)
-    : { regionCode: null, engineeringId: 'ALL' };
+    : { regionCode: null };
 const initialResolved = resolveScreen4Cascade(catalog, initialQuery);
 
 const rawSelection = reactive({ ...initialResolved.selection });
@@ -338,7 +328,6 @@ const blockProgress = computed(() => computeBlockProgress(cascade.value.block?.i
 
 const leftPanelOpen = ref(true);
 const selectedWarnings = ref([]);
-const showPlanningZone = ref(true);
 const showFeatureNames = ref(false);
 const selectedCategory = ref('ALL');
 const activeManagerTrackIds = ref([]);
@@ -364,16 +353,7 @@ const recordingClock = computed(() => {
 
 const legendStatuses = STATUS_KEYS.map((k) => STATUS_CONFIG[k]);
 
-const warningScopeFeatures = computed(() => {
-  const all = cascade.value.block?.engineeringFeatures || [];
-  const engId = cascade.value.selection.engineeringId;
-  if (engId && engId !== 'ALL') {
-    return all.filter((f) => String(f.id) === String(engId));
-  }
-  return all;
-});
-
-const warningGroups = computed(() => computeWarningGroups(warningScopeFeatures.value));
+const warningGroups = computed(() => computeWarningGroups(cascade.value.block?.engineeringFeatures || []));
 const allWarningItems = computed(() => [
   ...warningGroups.value.self_check,
   ...warningGroups.value.parallel_check,
@@ -410,36 +390,20 @@ function updateCascade(field, value) {
   if (field === 'projectId') {
     next.areaId = null;
     next.blockId = null;
-    next.engineeringId = 'ALL';
     queryRegionCode.value = null;
   } else if (field === 'areaId') {
     next.blockId = null;
-    next.engineeringId = 'ALL';
-  } else if (field === 'blockId') {
-    next.engineeringId = 'ALL';
   }
 
   const resolved = resolveScreen4Cascade(catalog, next);
   Object.assign(rawSelection, resolved.selection);
-
-  if (field === 'engineeringId' && resolved.engineering) {
-    selectedCategory.value = 'ALL';
-  } else if (field !== 'engineeringId') {
-    selectedCategory.value = 'ALL';
-    activeManagerTrackIds.value = [];
-  }
+  selectedCategory.value = 'ALL';
+  activeManagerTrackIds.value = [];
   closePopover();
 }
 
 function handleCategoryChange(category) {
   selectedCategory.value = category;
-  if (
-    category !== 'ALL' &&
-    cascade.value.engineering &&
-    cascade.value.engineering.category !== category
-  ) {
-    rawSelection.engineeringId = 'ALL';
-  }
 }
 
 function toggleManagerTrack(id) {
@@ -546,7 +510,6 @@ function resetAllFilters() {
   Object.assign(rawSelection, resolved.selection);
   queryRegionCode.value = null;
   selectedWarnings.value = [];
-  showPlanningZone.value = true;
   showFeatureNames.value = false;
   selectedCategory.value = 'ALL';
   activeManagerTrackIds.value = [];
@@ -564,7 +527,6 @@ function exportBlockSummary() {
     project: cascade.value.project?.name,
     area: cascade.value.area?.name,
     block: cascade.value.block?.name,
-    amountYuan: cascade.value.block?.amountYuan,
     progress: blockProgress.value,
     items: cascade.value.block?.items || [],
   };

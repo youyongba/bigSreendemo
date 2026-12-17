@@ -20,9 +20,7 @@ import {
   BOUNDARY_COLOR,
   filterEngineeringFeatures,
   findRegionFeatureByCode,
-  getFeatureCenter,
   normalizeRegionCode,
-  PLANNING_COLOR,
   STATUS_CONFIG,
   WARNING_TYPES,
 } from '../screen4Logic.js';
@@ -42,8 +40,6 @@ const props = defineProps({
   regionCode: { type: String, default: '' },
   block: { type: Object, default: null },
   selectedCategory: { type: String, default: 'ALL' },
-  selectedEngineeringId: { type: String, default: 'ALL' },
-  showPlanningZone: { type: Boolean, default: true },
   showFeatureNames: { type: Boolean, default: false },
   warningItems: { type: Array, default: () => [] },
   selectedWarnings: { type: Array, default: () => [] },
@@ -61,7 +57,6 @@ let resizeObserver = null;
 let tileBaseLayer = null;
 let tileLabelLayer = null;
 let boundaryGroup = null;
-let planningGroup = null;
 let featureGroup = null;
 let trackGroup = null;
 let warningGroup = null;
@@ -236,23 +231,6 @@ function renderBoundaries() {
   syncDataset();
 }
 
-function renderPlanningZone() {
-  if (!planningGroup) return;
-  planningGroup.clearLayers();
-  if (!props.showPlanningZone || !props.block?.planningPolygons?.length) return;
-
-  for (const poly of props.block.planningPolygons) {
-    L.polygon(poly.coords, {
-      color: PLANNING_COLOR,
-      weight: 0.95,
-      opacity: 0.9,
-      fillColor: PLANNING_COLOR,
-      fillOpacity: 0.08,
-      interactive: false,
-    }).addTo(planningGroup);
-  }
-}
-
 function renderFeatures() {
   if (!featureGroup || !map) return;
   for (const { layer } of featureLayers.values()) {
@@ -265,32 +243,19 @@ function renderFeatures() {
   featureLayers.clear();
   hoveredId = null;
 
-  const isSingleSelected = Boolean(props.selectedEngineeringId) && props.selectedEngineeringId !== 'ALL';
   const visible = filterEngineeringFeatures(props.block?.engineeringFeatures || [], {
     category: props.selectedCategory,
-    engineeringId: props.selectedEngineeringId,
   });
   visibleFeatureCount = visible.length;
 
   for (const feat of visible) {
     const color = STATUS_CONFIG[feat.status]?.color || '#F046A8';
-    const baseWeight = isSingleSelected ? 4.4 : props.selectedCategory !== 'ALL' ? 2.9 : 1.85;
-
-    if (isSingleSelected) {
-      L.polyline(feat.coords, {
-        color: '#66FFBE',
-        weight: 10,
-        opacity: 0.34,
-        lineCap: 'round',
-        lineJoin: 'round',
-        interactive: false,
-      }).addTo(featureGroup);
-    }
+    const baseWeight = props.selectedCategory !== 'ALL' ? 2.9 : 2.1;
 
     const line = L.polyline(feat.coords, {
       color,
       weight: baseWeight,
-      opacity: isSingleSelected ? 1 : 0.96,
+      opacity: 0.96,
       lineCap: 'round',
       lineJoin: 'round',
       bubblingMouseEvents: false,
@@ -304,7 +269,7 @@ function renderFeatures() {
     });
     line.on('mouseout', () => {
       if (hoveredId === feat.id) hoveredId = null;
-      line.setStyle({ weight: baseWeight, opacity: isSingleSelected ? 1 : 0.96 });
+      line.setStyle({ weight: baseWeight, opacity: 0.96 });
       if (mapEl.value) mapEl.value.style.cursor = '';
     });
     line.on('click', (e) => {
@@ -317,7 +282,7 @@ function renderFeatures() {
       });
     });
 
-    if (isSingleSelected || (props.showFeatureNames && feat.showLabel)) {
+    if (props.showFeatureNames && feat.showLabel) {
       line.bindTooltip(escapeHtml(feat.name), {
         permanent: true,
         direction: 'top',
@@ -328,20 +293,6 @@ function renderFeatures() {
     }
 
     line.addTo(featureGroup);
-
-    if (isSingleSelected) {
-      const center = getFeatureCenter(feat);
-      L.circleMarker(center, {
-        radius: 6,
-        color: '#FFFFFF',
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 1,
-        interactive: false,
-        pane: 's4OverlayPane',
-      }).addTo(featureGroup);
-    }
-
     featureLayers.set(feat.id, { layer: line, feature: feat });
   }
   syncDataset();
@@ -450,11 +401,6 @@ function getBlockBounds() {
   for (const feat of props.block?.engineeringFeatures || []) {
     for (const pt of feat.coords || []) bounds.extend(pt);
   }
-  if (!bounds.isValid()) {
-    for (const poly of props.block?.planningPolygons || []) {
-      for (const pt of poly.coords || []) bounds.extend(pt);
-    }
-  }
   return bounds;
 }
 
@@ -463,27 +409,7 @@ function fitActiveView({ animate = false } = {}) {
   const { leftPad, rightPad, topPad, bottomPad } = getMapPadding();
   map.stop();
 
-  // 1. 选中具体工程时，聚焦定位到该工程坐标
-  if (props.selectedEngineeringId && props.selectedEngineeringId !== 'ALL') {
-    const target = (props.block?.engineeringFeatures || []).find(
-      (f) => String(f.id) === String(props.selectedEngineeringId)
-    );
-    if (target && Array.isArray(target.coords) && target.coords.length > 0) {
-      const fBounds = L.latLngBounds(target.coords);
-      if (fBounds.isValid()) {
-        map.fitBounds(fBounds, {
-          paddingTopLeft: [leftPad + 40, topPad + 30],
-          paddingBottomRight: [rightPad + 40, bottomPad + 30],
-          maxZoom: 14.0,
-          animate,
-        });
-        syncDataset();
-        return;
-      }
-    }
-  }
-
-  // 2. 有项目区域编码时，展示高亮区域；若标段工程坐标落在该区域附近则并集完整包含
+  // 1. 有项目区域编码时，展示高亮区域；若标段工程坐标落在该区域附近则并集完整包含
   const regionBounds = matchedRegion ? L.geoJSON(matchedRegion.feature).getBounds() : null;
   const blockBounds = getBlockBounds();
 
@@ -503,7 +429,7 @@ function fitActiveView({ animate = false } = {}) {
     return;
   }
 
-  // 3. 无项目区域编码时，不高亮行政区，直接适配当前标段所有工程坐标范围
+  // 2. 无项目区域编码时，不高亮行政区，直接适配当前标段所有工程坐标范围
   if (blockBounds.isValid()) {
     map.fitBounds(blockBounds, {
       paddingTopLeft: [leftPad + 36, topPad + 24],
@@ -568,14 +494,12 @@ onMounted(() => {
   overlayPane.style.zIndex = '660';
 
   boundaryGroup = L.layerGroup().addTo(map);
-  planningGroup = L.layerGroup().addTo(map);
   featureGroup = L.layerGroup().addTo(map);
   trackGroup = L.layerGroup().addTo(map);
   warningGroup = L.layerGroup().addTo(map);
 
   syncSatellite();
   renderBoundaries();
-  renderPlanningZone();
   renderFeatures();
   renderManagerTracks();
   renderWarnings();
@@ -610,23 +534,14 @@ watch(
 watch(
   () => props.block?.id,
   () => {
-    renderPlanningZone();
     renderFeatures();
     renderManagerTracks();
     renderWarnings();
-    if (!matchedRegion || (props.selectedEngineeringId && props.selectedEngineeringId !== 'ALL')) {
+    if (!matchedRegion) {
       fitActiveView({ animate: false });
     }
   }
 );
-watch(
-  () => props.selectedEngineeringId,
-  () => {
-    renderFeatures();
-    fitActiveView({ animate: false });
-  }
-);
-watch(() => props.showPlanningZone, renderPlanningZone);
 watch(() => [props.selectedCategory, props.showFeatureNames], renderFeatures);
 watch(() => props.activeManagerTrackIds, renderManagerTracks, { deep: true });
 watch(() => [props.warningItems, props.selectedWarnings, props.activeWarningId], renderWarnings, { deep: true });

@@ -41,7 +41,6 @@ export const WARNING_TYPES = [
 export const WARNING_KEYS = WARNING_TYPES.map((w) => w.key);
 
 export const BOUNDARY_COLOR = '#18E5F5';
-export const PLANNING_COLOR = '#5CF28D';
 
 export function isScreen4Route(pathname = '', hash = '') {
   const cleanPath = String(pathname || '').split('?')[0].replace(/\/+$/, '') || '/';
@@ -79,7 +78,6 @@ export function parseScreen4Query(search = '', hash = '') {
     projectId: params.get('projectId') || null,
     areaId: params.get('areaId') || params.get('projectAreaId') || null,
     blockId: params.get('blockId') || null,
-    engineeringId: params.get('engineeringId') || params.get('featureId') || 'ALL',
     regionCode: hasRegionParam ? normalizeRegionCode(rawRegion) : null,
   };
 }
@@ -150,10 +148,8 @@ export function hasProjectAreas(project) {
 
 /**
  * Resolves the adaptive cascade:
- * - When project has areas: projectId -> areaId -> blockId -> engineeringId
- * - When project has no areas: projectId -> blockId -> engineeringId
- * On initial load (or after changing a parent), engineeringId defaults to 'ALL' so every
- * engineering coordinate under the first block (of the first area, if present) is displayed.
+ * - When project has areas: projectId -> areaId -> blockId
+ * - When project has no areas: projectId -> blockId
  */
 export function resolveScreen4Cascade(catalog, selection = {}) {
   const projectOptions = Array.isArray(catalog?.projects) ? catalog.projects : [];
@@ -176,32 +172,21 @@ export function resolveScreen4Cascade(catalog, selection = {}) {
     blockOptions[0] ||
     null;
 
-  const engineeringOptions = Array.isArray(block?.engineeringFeatures) ? block.engineeringFeatures : [];
-  const requestedEngId = String(selection.engineeringId ?? 'ALL');
-  const engineering =
-    requestedEngId && requestedEngId !== 'ALL'
-      ? engineeringOptions.find((f) => String(f.id) === requestedEngId) || null
-      : null;
-  const engineeringId = engineering ? String(engineering.id) : 'ALL';
-
   return {
     hasAreas,
     selection: {
       projectId: project ? String(project.id) : null,
       areaId: area ? String(area.id) : null,
       blockId: block ? String(block.id) : null,
-      engineeringId,
     },
     options: {
       projects: projectOptions,
       areas: areaOptions,
       blocks: blockOptions,
-      engineerings: engineeringOptions,
     },
     project,
     area,
     block,
-    engineering,
   };
 }
 
@@ -249,12 +234,10 @@ export function toggleSingleWarning(selectedWarnings = [], key) {
 
 export function filterEngineeringFeatures(
   features = [],
-  { statuses = STATUS_KEYS, category = 'ALL', engineeringId = 'ALL' } = {}
+  { statuses = STATUS_KEYS, category = 'ALL' } = {}
 ) {
   const statusSet = new Set(statuses);
-  const targetEng = engineeringId ? String(engineeringId) : 'ALL';
   return features.filter((f) => {
-    if (targetEng !== 'ALL' && String(f.id) !== targetEng) return false;
     if (!statusSet.has(f.status)) return false;
     if (category && category !== 'ALL' && f.category !== category) return false;
     return true;
@@ -396,18 +379,6 @@ export function computeWarningGroups(features = []) {
   }
 
   return groups;
-}
-
-export function formatAmountPlain(amount) {
-  const num = Number(amount);
-  if (!Number.isFinite(num)) return '--';
-  return `${num.toFixed(2).replace(/\.?0+$/, '')}元`;
-}
-
-export function formatAmountWan(amount) {
-  const num = Number(amount);
-  if (!Number.isFinite(num)) return '--';
-  return `${(num / 10000).toFixed(2)} 万元`;
 }
 
 export function clampPopover(x, y, cardW, cardH, viewW, viewH, insets = {}) {
