@@ -364,7 +364,8 @@ function fitActiveCounty({ animate = false } = {}) {
   const h = mapEl.value?.clientHeight || 900;
   const leftPad = props.leftPanelOpen ? (w >= 1536 ? 378 : 316) : 48;
   const rightPad = w >= 1536 ? 450 : 396;
-  const topPad = h <= 820 ? 112 : 128;
+  const topPad = h <= 820 ? 124 : w >= 1536 ? 156 : 138;
+  const bottomPad = w >= 1536 ? 68 : 54;
 
   map.stop();
   if (feat) {
@@ -372,7 +373,7 @@ function fitActiveCounty({ animate = false } = {}) {
     if (bounds.isValid()) {
       map.fitBounds(bounds, {
         paddingTopLeft: [leftPad, topPad],
-        paddingBottomRight: [rightPad, 34],
+        paddingBottomRight: [rightPad, bottomPad],
         maxZoom: 11.2,
         animate,
       });

@@ -29,21 +29,16 @@
     <div class="s4-side-rail s4-side-rail--left" aria-hidden="true" />
     <div class="s4-side-rail s4-side-rail--right" aria-hidden="true" />
 
-    <!-- 底部居中扁平翡翠发光底座 -->
-    <div class="s4-bottom-bezel" aria-hidden="true" />
-
     <!-- 前景 HUD 层 -->
     <div class="pointer-events-none relative z-20 flex h-full w-full flex-col">
-      <div class="pointer-events-auto">
-        <Screen4Header
-          :is-recording="isRecording"
-          :recording-clock="recordingClock"
-          @back="handleGoHome"
-          @toggle-record="toggleRecording"
-          @open-admin="adminModalOpen = true"
-          @logout="logoutModalOpen = true"
-        />
-      </div>
+      <Screen4Header
+        :is-recording="isRecording"
+        :recording-clock="recordingClock"
+        @back="handleGoHome"
+        @toggle-record="toggleRecording"
+        @open-admin="adminModalOpen = true"
+        @logout="logoutModalOpen = true"
+      />
 
       <Screen4FilterBar
         :left-panel-open="leftPanelOpen"
@@ -58,7 +53,7 @@
       />
 
       <!-- 中部左右浮动面板 + 图例 -->
-      <main class="s4-main relative flex min-h-0 flex-1 items-start justify-between px-4 pb-7 pt-3.5 xl:px-6">
+      <main class="s4-main relative flex min-h-0 flex-1 items-start justify-between px-4 pb-10 pt-3 xl:px-6 xl:pb-12">
         <div class="flex h-full min-h-0 items-start">
           <Screen4LeftPanel
             v-if="leftPanelOpen"
@@ -123,6 +118,23 @@
         </div>
       </main>
     </div>
+
+    <!-- 复用一屏底部边框切图（锁定 2423:130 原比例，叠于地图前景且不拦截交互） -->
+    <footer
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-x-0 bottom-0 z-[25] aspect-[2423/130] min-h-[56px] w-full select-none"
+    >
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#020d0b]/84 via-[#021410]/42 to-transparent"
+      />
+      <img
+        src="/assets/aistudio/__1623_2x_b28300bc.png"
+        alt=""
+        data-testid="s4-footer-bg"
+        referrerpolicy="no-referrer"
+        class="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95 select-none"
+      />
+    </footer>
 
     <!-- 地图要素/告警点击详情浮层 -->
     <div
@@ -264,7 +276,7 @@
     <div
       v-if="toastMessage"
       role="status"
-      class="pointer-events-none fixed bottom-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[#2CE89B]/65 bg-[#02261A]/95 px-4 py-1.5 text-[12px] text-[#DCFFF2] shadow-[0_8px_24px_rgba(0,0,0,0.6)]"
+      class="pointer-events-none fixed bottom-14 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-[4px] border border-[#2CE89B]/65 bg-[#02261A]/95 px-4 py-1.5 text-[12px] text-[#DCFFF2] shadow-[0_8px_24px_rgba(0,0,0,0.6)]"
     >
       {{ toastMessage }}
     </div>

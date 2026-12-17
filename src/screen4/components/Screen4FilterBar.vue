@@ -1,7 +1,7 @@
 <template>
   <section
     aria-label="五级联动筛选条件"
-    class="s4-filter-bar pointer-events-none relative z-20 flex w-full shrink-0 items-center px-6 pt-2.5 xl:px-10 2xl:px-16"
+    class="s4-filter-bar pointer-events-none relative z-20 flex w-full shrink-0 items-center px-6 pt-1 xl:px-10 xl:pt-1.5 2xl:px-16"
   >
     <div class="pointer-events-auto flex w-full items-center gap-2.5">
       <!-- 左侧立体绿色文件夹折起/展开按钮 -->

@@ -598,8 +598,8 @@
 .s4-side-rail {
   pointer-events: none;
   position: fixed;
-  top: 52px;
-  bottom: 22px;
+  top: 40px;
+  bottom: 18px;
   width: 14px;
   z-index: 15;
 }
@@ -632,41 +632,10 @@
   clip-path: polygon(100% 4%, 72% 12%, 72% 33%, 0 39%, 0 61%, 72% 67%, 72% 88%, 100% 96%);
 }
 
-/* 底部居中扁平翡翠发光底座 */
-.s4-bottom-bezel {
-  pointer-events: none;
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 22px;
-  z-index: 15;
-  background:
-    radial-gradient(ellipse 38% 95% at 50% 100%, rgba(44, 242, 158, 0.48) 0%, rgba(12, 118, 72, 0.24) 52%, transparent 80%),
-    linear-gradient(180deg, transparent 0%, rgba(2, 22, 16, 0.88) 78%, rgba(14, 134, 82, 0.45) 100%);
-  border-bottom: 1.5px solid rgba(48, 240, 160, 0.52);
-}
-
-.s4-bottom-bezel::after {
-  content: "";
-  position: absolute;
-  left: 28%;
-  right: 28%;
-  top: 5px;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent 0%, rgba(56, 246, 170, 0.72) 25%, rgba(164, 255, 218, 0.94) 50%, rgba(56, 246, 170, 0.72) 75%, transparent 100%);
-}
-
-/* 768px 紧凑屏高度适配：确保右侧 4 个手风琴（含施工人员列表）完整可见 */
+/* 768px 紧凑屏高度适配：保持顶/底切图原比例，同时确保右侧 4 个手风琴完整可见 */
 @media (max-height: 820px) {
-  .s4-header {
-    height: 54px;
-  }
-  .s4-header-title-wrap {
-    height: 44px;
-  }
   .s4-filter-bar {
-    padding-top: 6px;
+    padding-top: 2px;
   }
   .s4-select-box {
     height: 40px;
@@ -676,8 +645,8 @@
     width: 42px;
   }
   .s4-main {
-    padding-top: 10px;
-    padding-bottom: 22px;
+    padding-top: 8px;
+    padding-bottom: 30px;
   }
   .s4-right-stack {
     gap: 6px;
