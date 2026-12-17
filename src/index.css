@@ -351,3 +351,376 @@
   background: transparent;
 }
 
+/* ==================== 第四屏 · 辽源市农田建设数字管理平台（/screen4）专用样式 ==================== */
+.s4-screen {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 44%, #062C36 0%, #04232C 58%, #02181E 100%);
+  font-family: var(--font-sans);
+}
+
+.s4-map-root .leaflet-container {
+  background: transparent;
+  font-family: var(--font-sans);
+}
+
+.s4-map-root .s4-county-boundary-active {
+  filter: drop-shadow(0 0 4px rgba(24, 229, 245, 0.55));
+}
+
+.s4-map-root .s4-marker-shell {
+  background: transparent;
+  border: none;
+}
+
+.s4-map-root .s4-alert-pin,
+.s4-map-root .s4-warn-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  border: 2px solid #fff5f5;
+  transition: transform 0.15s ease;
+}
+
+.s4-map-root .s4-alert-pin {
+  background: #e11d48;
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.85);
+}
+
+.s4-map-root .s4-warn-pin {
+  background: #d97706;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.82);
+}
+
+.s4-map-root .s4-alert-pin:hover,
+.s4-map-root .s4-warn-pin:hover {
+  transform: scale(1.12);
+}
+
+.s4-map-root .s4-map-tooltip {
+  background: rgba(2, 30, 22, 0.9);
+  border: 1px solid rgba(36, 222, 138, 0.65);
+  color: #e8fff6;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+.s4-map-root .s4-map-tooltip::before {
+  display: none;
+}
+
+/* 顶部五级筛选盒（1920 五等宽，1440/1366 略加宽项目列防截断） */
+.s4-filter-grid {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.96fr) minmax(0, 1.56fr) minmax(0, 0.84fr) minmax(0, 0.84fr);
+}
+
+@media (min-width: 1680px) {
+  .s4-filter-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.s4-select-box {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+}
+
+.s4-select-bg {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 168, 92, 0.32) 0%,
+    rgba(2, 24, 16, 0.9) 18%,
+    rgba(2, 42, 25, 0.88) 54%,
+    rgba(20, 152, 82, 0.88) 100%
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 98%, 55% 98%, 52.5% 87%, 35% 87%, 32.5% 98%, 0 98%);
+  box-shadow: inset 0 -10px 18px rgba(48, 248, 158, 0.24);
+}
+
+.s4-select-box:focus-within .s4-select-bg {
+  background: linear-gradient(
+    180deg,
+    rgba(32, 196, 112, 0.38) 0%,
+    rgba(2, 30, 20, 0.94) 18%,
+    rgba(3, 56, 34, 0.92) 52%,
+    rgba(26, 178, 98, 0.92) 100%
+  );
+}
+
+/* 左侧控制面板外壳与内部圆角条目 */
+.s4-left-box {
+  background: linear-gradient(
+    180deg,
+    rgba(2, 32, 23, 0.72) 0%,
+    rgba(3, 46, 30, 0.7) 58%,
+    rgba(4, 62, 38, 0.72) 100%
+  );
+  border: 1px solid rgba(30, 198, 122, 0.56);
+  box-shadow: inset 0 0 22px rgba(20, 178, 106, 0.08);
+  backdrop-filter: blur(6px);
+}
+
+.s4-ctrl-row {
+  border-radius: 6px;
+  border: 1px solid rgba(25, 162, 102, 0.72);
+  background: rgba(2, 26, 19, 0.78);
+  overflow: hidden;
+}
+
+/* 自定义翠绿复选框 */
+.s4-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  border: 1px solid rgba(192, 242, 224, 0.72);
+  background: rgba(2, 24, 17, 0.85);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.s4-checkbox:checked {
+  background: #1de5a4;
+  border-color: #1de5a4;
+}
+
+.s4-checkbox:checked::before {
+  content: "";
+  width: 8px;
+  height: 5px;
+  border-left: 1.8px solid #ffffff;
+  border-bottom: 1.8px solid #ffffff;
+  transform: rotate(-45deg) translate(0.5px, -0.5px);
+}
+
+.s4-checkbox:indeterminate {
+  background: #14b885;
+  border-color: #1de5a4;
+}
+
+.s4-checkbox:indeterminate::before {
+  content: "";
+  width: 8px;
+  height: 1.8px;
+  background: #ffffff;
+}
+
+.s4-checkbox:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(77, 255, 186, 0.45);
+}
+
+/* 右侧手风琴卡片与标题栏 */
+.s4-acc-card {
+  position: relative;
+}
+
+.s4-acc-ticks {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 3px;
+  padding-left: 2px;
+}
+
+.s4-acc-ticks span {
+  display: block;
+  width: 2.5px;
+  height: 6px;
+  background: #2df59d;
+  transform: skewX(-28deg);
+}
+
+.s4-acc-ticks span:last-child {
+  opacity: 0.78;
+}
+
+.s4-acc-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  background: linear-gradient(
+    90deg,
+    rgba(6, 56, 38, 0.94) 0%,
+    rgba(3, 30, 22, 0.94) 24%,
+    rgba(2, 24, 18, 0.94) 76%,
+    rgba(5, 48, 33, 0.94) 100%
+  );
+  border-top: 1px solid rgba(30, 206, 128, 0.78);
+  border-bottom: 1px solid rgba(16, 108, 70, 0.65);
+  box-shadow: inset 0 1px 10px rgba(36, 240, 146, 0.14);
+}
+
+.s4-acc-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(28, 178, 114, 0.82);
+  background: rgba(2, 34, 24, 0.92);
+  color: #36f2a6;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.s4-acc-btn:hover {
+  background: rgba(10, 74, 50, 0.95);
+  color: #a8ffda;
+}
+
+.s4-acc-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1.5px rgba(77, 255, 186, 0.65);
+}
+
+/* 屏幕左右最外缘发光细饰条 */
+.s4-side-rail {
+  pointer-events: none;
+  position: fixed;
+  top: 52px;
+  bottom: 22px;
+  width: 14px;
+  z-index: 15;
+}
+
+.s4-side-rail--left {
+  left: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 148, 96, 0.08) 0%,
+    rgba(24, 198, 130, 0.22) 28%,
+    rgba(96, 255, 210, 0.68) 50%,
+    rgba(24, 198, 130, 0.22) 72%,
+    rgba(18, 148, 96, 0.08) 100%
+  );
+  border-right: 1.5px solid rgba(86, 252, 198, 0.56);
+  clip-path: polygon(0 4%, 28% 12%, 28% 33%, 100% 39%, 100% 61%, 28% 67%, 28% 88%, 0 96%);
+}
+
+.s4-side-rail--right {
+  right: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(18, 148, 96, 0.08) 0%,
+    rgba(24, 198, 130, 0.22) 28%,
+    rgba(96, 255, 210, 0.68) 50%,
+    rgba(24, 198, 130, 0.22) 72%,
+    rgba(18, 148, 96, 0.08) 100%
+  );
+  border-left: 1.5px solid rgba(86, 252, 198, 0.56);
+  clip-path: polygon(100% 4%, 72% 12%, 72% 33%, 0 39%, 0 61%, 72% 67%, 72% 88%, 100% 96%);
+}
+
+/* 底部居中扁平翡翠发光底座 */
+.s4-bottom-bezel {
+  pointer-events: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22px;
+  z-index: 15;
+  background:
+    radial-gradient(ellipse 38% 95% at 50% 100%, rgba(44, 242, 158, 0.48) 0%, rgba(12, 118, 72, 0.24) 52%, transparent 80%),
+    linear-gradient(180deg, transparent 0%, rgba(2, 22, 16, 0.88) 78%, rgba(14, 134, 82, 0.45) 100%);
+  border-bottom: 1.5px solid rgba(48, 240, 160, 0.52);
+}
+
+.s4-bottom-bezel::after {
+  content: "";
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  top: 5px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, rgba(56, 246, 170, 0.72) 25%, rgba(164, 255, 218, 0.94) 50%, rgba(56, 246, 170, 0.72) 75%, transparent 100%);
+}
+
+/* 768px 紧凑屏高度适配：确保右侧 4 个手风琴（含施工人员列表）完整可见 */
+@media (max-height: 820px) {
+  .s4-header {
+    height: 54px;
+  }
+  .s4-header-title-wrap {
+    height: 44px;
+  }
+  .s4-filter-bar {
+    padding-top: 6px;
+  }
+  .s4-select-box {
+    height: 40px;
+  }
+  .s4-folder-btn {
+    height: 40px;
+    width: 42px;
+  }
+  .s4-main {
+    padding-top: 10px;
+    padding-bottom: 22px;
+  }
+  .s4-right-stack {
+    gap: 6px;
+  }
+  .s4-acc-ticks {
+    margin-bottom: 2px;
+  }
+  .s4-acc-ticks span {
+    height: 5px;
+  }
+  .s4-acc-header {
+    height: 33px;
+  }
+  .s4-acc-header h2 {
+    font-size: 13.5px;
+  }
+  .s4-block-body {
+    padding: 6px;
+  }
+  .s4-block-meta {
+    padding: 6px 12px;
+  }
+  .s4-block-table-wrap {
+    margin-top: 6px;
+    padding: 6px 8px;
+  }
+  .s4-block-table th {
+    padding-bottom: 5px;
+  }
+  .s4-block-table td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .s4-block-progress {
+    margin-top: 6px;
+    padding: 7px 12px;
+  }
+  .s4-left-list {
+    padding: 10px;
+  }
+  .s4-left-list > * + * {
+    margin-top: 7px;
+  }
+}
+
+
